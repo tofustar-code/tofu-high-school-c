@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>두부쌤과 함께하는 고등학교 탐험대 (2027학년도)</title>
+<style>
+:root{
+  --ink:#4b3f5c;
+  --muted:#837896;
+  --pink:#ff9ebb;
+  --pink-soft:#fff0f5;
+  --lav:#a594f9;
+  --lav-soft:#f3f0ff;
+  --sky:#90d5ff;
+  --sky-soft:#eef8ff;
+  --panel:rgba(255,255,255,0.92);
+  --shadow:0 14px 36px rgba(154,132,199,0.14);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:"Pretendard","Noto Sans KR",system-ui,sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(circle at 10% 12%, rgba(255,209,227,0.65) 0%, transparent 38%),
+    radial-gradient(circle at 90% 15%, rgba(203,232,255,0.7) 0%, transparent 40%),
+    radial-gradient(circle at 80% 85%, rgba(226,216,255,0.65) 0%, transparent 42%),
+    linear-gradient(135deg, #fff6fa 0%, #f6f3ff 52%, #eff8ff 100%);
+  min-height:100vh;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0}
+.wrap{max-width:1000px;margin:auto;padding:26px 16px 68px}
+
+@keyframes floatDubu {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+.dubu-hero-img{
+  width:132px;height:132px;
+  object-fit:cover;
+  border-radius:30px;
+  border:3.5px solid #ffffff;
+  box-shadow:0 10px 24px rgba(165,148,249,0.28);
+  flex:none;
+  animation:floatDubu 3.4s ease-in-out infinite;
+}
+.dubu-result-img{
+  width:104px;height:104px;
+  object-fit:cover;
+  border-radius:26px;
+  border:3.5px solid #ffffff;
+  box-shadow:0 8px 20px rgba(165,148,249,0.25);
+  flex:none;
+}
+
+.dubu-sprite{
+  background-image:url('두부쌤 픽셀 캐릭터 시트_2.png');
+  background-repeat:no-repeat;
+  background-color:#f6f9ff;
+  border:3px solid #ffffff;
+  box-shadow:0 6px 16px rgba(154,132,199,0.2);
+  flex:none;
+}
+.sprite-mini{width:70px;height:70px;border-radius:20px}
+.sprite-idea{background-size:1080% auto;background-position:76.5% 55%}
+.sprite-think{background-size:1080% auto;background-position:84% 55%}
+.sprite-star{background-size:940% auto;background-position:67.5% 49%}
+
+header{
+  display:flex;align-items:center;gap:22px;
+  background:rgba(255,255,255,0.88);
+  backdrop-filter:blur(12px);
+  border:1.5px solid #ffffff;
+  border-radius:30px;
+  padding:20px 26px;
+  box-shadow:var(--shadow);
+}
+.tag{
+  display:inline-flex;align-items:center;gap:5px;
+  background:linear-gradient(100deg,#ffe4ef,#ece8ff);
+  color:#7a5ea8;
+  border-radius:999px;
+  padding:6px 13px;
+  font-size:12px;font-weight:800;
+  margin-bottom:9px;
+}
+h1{font-size:clamp(24px,4vw,35px);line-height:1.22;margin:0 0 8px;letter-spacing:-1px}
+header p{margin:0;color:var(--muted);line-height:1.6;font-size:14.5px}
+
+.progress-wrap{margin:22px 0 18px}
+.progress{
+  height:11px;
+  background:rgba(255,255,255,0.85);
+  border-radius:999px;
+  overflow:hidden;
+  padding:2px;
+  box-shadow:inset 0 1px 4px rgba(138,120,175,0.16);
+}
+.bar{
+  height:100%;width:25%;
+  background:linear-gradient(90deg,#ff9ebb,#c4a7ff,#8fd3ff);
+  border-radius:999px;
+  transition:width .4s cubic-bezier(.34,1.35,.64,1);
+}
+.steps{
+  display:flex;justify-content:space-between;
+  font-size:12.5px;color:var(--muted);
+  margin-top:8px;font-weight:700;padding:0 4px;
+}
+
+.panel{
+  background:var(--panel);
+  backdrop-filter:blur(12px);
+  border:1.5px solid #ffffff;
+  border-radius:30px;
+  padding:clamp(20px,4vw,32px);
+  box-shadow:var(--shadow);
+  margin:18px 0;
+}
+.step-guide{
+  display:flex;align-items:center;gap:16px;
+  background:linear-gradient(120deg,#fff4f9 0%,#f5f2ff 100%);
+  border:1.5px solid #f2e8fa;
+  border-radius:22px;
+  padding:15px 18px;
+  margin-bottom:24px;
+}
+.bubble h2{font-size:21px;margin:0 0 5px;letter-spacing:-.6px}
+.bubble p{margin:0;font-size:14px;color:var(--muted);line-height:1.55}
+
+h3{font-size:18px;margin:0 0 8px;letter-spacing:-.4px}
+.sub{color:var(--muted);line-height:1.6;margin:0 0 16px;font-size:14px}
+.field{margin:22px 0}
+.field label,.field .q{display:block;font-weight:800;margin-bottom:10px;font-size:15.5px}
+
+input[type=text],select{
+  width:100%;padding:13px 16px;
+  border:1.5px solid #e6def3;border-radius:16px;
+  background:#ffffff;color:var(--ink);outline:none;transition:.2s;
+}
+input:focus,select:focus{border-color:var(--lav);box-shadow:0 0 0 4px rgba(165,148,249,0.16)}
+
+.options{display:flex;flex-wrap:wrap;gap:9px}
+.opt{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:10px 15px;
+  border:1.5px solid #ebe4f5;
+  border-radius:999px;
+  background:#ffffff;
+  font-size:14px;font-weight:600;
+  cursor:pointer;transition:.2s;
+  box-shadow:0 3px 10px rgba(154,132,199,0.06);
+}
+.opt:hover{border-color:#d4c6f7;background:#fcfaff;transform:translateY(-1px)}
+.opt:has(input:checked){
+  background:linear-gradient(120deg,#fff0f6,#f1edff);
+  border-color:var(--lav);
+  color:#624ea3;
+  font-weight:800;
+  box-shadow:0 4px 12px rgba(165,148,249,0.22);
+}
+.opt input{accent-color:#937ef2}
+
+.btnrow,.result-actions{display:flex;gap:12px;justify-content:space-between;margin-top:28px;flex-wrap:wrap}
+.btn{
+  padding:14px 26px;border-radius:999px;font-weight:800;font-size:15px;
+  transition:all .22s ease;
+}
+.primary{
+  background:linear-gradient(120deg,#ff94b8 0%,#9e8df5 100%);
+  color:#ffffff;
+  box-shadow:0 8px 20px rgba(173,138,236,0.35);
+}
+.primary:hover{transform:translateY(-2px);box-shadow:0 11px 24px rgba(173,138,236,0.45);filter:brightness(1.03)}
+.secondary{
+  background:#ffffff;color:var(--ink);
+  border:1.5px solid #e6def3;
+  box-shadow:0 4px 12px rgba(154,132,199,0.08);
+}
+.secondary:hover{background:#faf8ff;border-color:#d1c3f0;transform:translateY(-1px)}
+.hidden{display:none!important}
+
+.tip{
+  background:linear-gradient(120deg,#f5f2ff,#eef7ff);
+  border:1.5px solid #e4ddfa;
+  border-radius:18px;padding:13px 16px;
+  color:#605285;font-size:13.5px;line-height:1.6;
+}
+.note{
+  background:#fffaf0;border:1.5px solid #fae4b8;
+  border-radius:18px;padding:15px 18px;
+  color:#7d663a;font-size:13px;line-height:1.65;
+}
+
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}
+.rec{
+  border:1.5px solid #ebe4f5;border-radius:24px;padding:18px;
+  background:#ffffff;cursor:pointer;transition:all .22s ease;
+  display:flex;flex-direction:column;justify-content:space-between;
+  box-shadow:0 6px 18px rgba(154,132,199,0.08);
+}
+.rec:hover{border-color:#cbbef7;transform:translateY(-3px)}
+.rec.chosen-rec{
+  border:2px solid var(--lav);
+  background:linear-gradient(160deg,#fff7fb 0%,#f5f2ff 100%);
+  box-shadow:0 10px 26px rgba(165,148,249,0.24);
+}
+.rank{
+  font-size:11.5px;font-weight:800;
+  color:#7a5ea8;background:#f3ecff;
+  border-radius:999px;padding:5px 11px;
+  display:inline-block;margin-bottom:10px;
+}
+.rec.chosen-rec .rank{background:linear-gradient(100deg,#ff9ebb,#a594f9);color:#fff}
+.rec strong{font-size:19px;display:block;margin-bottom:4px}
+.rec p{font-size:13px;color:var(--muted);line-height:1.55;margin:6px 0 10px}
+.school-list{display:flex;flex-wrap:wrap;gap:6px}
+.school{font-size:11.5px;padding:5px 9px;border-radius:999px;background:#f4f2fc;color:#665985;font-weight:700}
+.choose-type{
+  width:100%;margin-top:14px;font-size:13px;padding:10px;
+  border-radius:999px;font-weight:800;
+  background:#f4f1fc;color:#6c5aa3;transition:.2s;
+}
+.rec.chosen-rec .choose-type{
+  background:linear-gradient(100deg,#ff94b8,#9e8df5);color:#fff;
+}
+
+.gender-filter-bar{
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+  margin:14px 0 12px;
+  padding:12px 14px;
+  background:#fff7fb;
+  border:1.5px solid #f7e1ec;
+  border-radius:18px;
+}
+.gender-filter-bar span{font-size:13px;font-weight:800;color:#7a5ea8;margin-right:4px}
+.g-btn{
+  padding:7px 14px;border-radius:999px;font-size:13px;font-weight:700;
+  background:#ffffff;color:var(--ink);border:1.5px solid #e6def3;transition:.18s;
+}
+.g-btn:hover{border-color:var(--lav)}
+.g-btn.active{
+  background:linear-gradient(120deg,#ff94b8,#9e8df5);
+  color:#ffffff;border-color:transparent;
+  box-shadow:0 4px 10px rgba(165,148,249,0.28);
+}
+
+.selectschool{
+  display:flex;align-items:flex-start;gap:12px;
+  width:100%;text-align:left;
+  border:1.5px solid #ebe4f5;background:#ffffff;
+  border-radius:20px;padding:15px 18px;margin:9px 0;
+  color:var(--ink);cursor:pointer;transition:.2s;
+}
+.selectschool:hover{border-color:#cbbef7;background:#fcfaff}
+.selectschool:has(input:checked){
+  border:2px solid var(--lav);
+  background:linear-gradient(120deg,#fff7fb,#f5f2ff);
+  box-shadow:0 6px 18px rgba(165,148,249,0.16);
+}
+.selectschool input{accent-color:#937ef2;margin-top:4px;flex:none}
+.selectschool .s-meta{font-size:13px;color:var(--muted);margin-top:5px;line-height:1.45}
+
+.infographic{
+  border-radius:28px;overflow:hidden;
+  background:#ffffff;
+  border:1.5px solid #ece4f8;
+  box-shadow:0 12px 32px rgba(154,132,199,0.14);
+}
+.infohead{
+  padding:24px;
+  background:linear-gradient(125deg,#ffe9f2 0%,#f0ebff 52%,#e6f5ff 100%);
+  display:flex;align-items:center;gap:18px;
+}
+.infohead h2{font-size:25px;margin:6px 0 6px;letter-spacing:-.8px}
+.infobody{padding:24px}
+
+.stat-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.stat-card{background:#faf8ff;border:1.5px solid #efe9fa;border-radius:18px;padding:14px 15px}
+.stat-top{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:800;color:#6c5c8f;margin-bottom:8px}
+.stat-bar-bg{height:9px;background:#ece6f8;border-radius:999px;overflow:hidden}
+.stat-bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#ff9ebb,#a594f9)}
+
+.infogrid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px;margin-bottom:18px}
+.infobox{padding:16px 18px;border-radius:20px;background:#fcfbff;border:1.5px solid #f0e9fa}
+.infobox small{color:#8671b8;font-weight:800;display:block;margin-bottom:7px;font-size:12.5px}
+.infobox strong{font-size:14.2px;line-height:1.6;font-weight:700;display:block}
+.badge{
+  display:inline-block;padding:4px 11px;border-radius:999px;
+  background:rgba(255,255,255,0.9);
+  color:#6d58a3;font-size:12px;font-weight:800;
+  margin:2px 4px 2px 0;
+  box-shadow:0 2px 6px rgba(154,132,199,0.1);
+}
+.badge-pink{background:#ffe8f0;color:#b84b76}
+.badge-sky{background:#e7f4ff;color:#3d72a6}
+
+.advice-box{
+  background:linear-gradient(135deg,#fff4f8 0%,#f5f1ff 100%);
+  border:1.5px solid #f1dff5;
+  border-radius:22px;
+  padding:18px 20px;
+}
+.advice-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.advice-head h3{margin:0;font-size:17px;color:#5e4687}
+.advice-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.advice-list li{
+  display:flex;align-items:flex-start;gap:9px;
+  background:rgba(255,255,255,0.85);
+  border-radius:14px;padding:11px 14px;
+  font-size:13.8px;line-height:1.55;font-weight:600;
+}
+.advice-num{
+  flex:none;width:22px;height:22px;border-radius:999px;
+  background:linear-gradient(120deg,#ff9ebb,#a594f9);
+  color:#fff;font-size:12px;font-weight:800;
+  display:inline-flex;align-items:center;justify-content:center;
+  margin-top:1px;
+}
+
+.footer{font-size:12px;color:#938aa6;text-align:center;line-height:1.7;margin-top:28px}
+
+@media(max-width:720px){
+  header{flex-direction:column;align-items:flex-start;padding:18px}
+  .dubu-hero-img{width:104px;height:104px}
+  .step-guide,.infohead{flex-direction:column;align-items:flex-start}
+  .cards,.infogrid,.stat-strip{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <img class="dubu-hero-img" src="dubu_hero.png" alt="파스텔 두부쌤 캐릭터">
+  <div>
+    <span class="tag">✨ 2027학년도 충남 고등학교 현황 반영 (2026.3.1. 기준)</span>
+    <h1>두부쌤과 함께하는<br>고등학교 탐험대</h1>
+    <p>나의 관심과 강점을 모아, 나에게 딱 어울리는 고등학교를 찾아 떠나요! 🎀</p>
+  </div>
+</header>
+
+<div class="progress-wrap">
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <div class="steps"><span id="stepText">STEP 1 · 나를 소개해요</span><span id="stepCount">1 / 4</span></div>
+</div>
+
+<!-- STEP 1 -->
+<section class="panel" id="step1">
+  <div class="step-guide">
+    <div class="dubu-sprite sprite-mini sprite-idea" role="img" aria-label="아이디어 떠올리는 두부쌤"></div>
+    <div class="bubble">
+      <h2>🌷 먼저, 나를 소개해 줘!</h2>
+      <p>정답은 없어요. 지금의 나를 편안하게 떠올리며 하나씩 골라 주세요.</p>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="nickname">나의 별명 또는 이름</label>
+    <input id="nickname" type="text" maxlength="15" placeholder="예: 반짝이는 민지">
+  </div>
+
+  <div class="field">
+    <span class="q">1. 지금 가장 마음이 가는 고등학교 유형은?</span>
+    <div class="options" id="desired">
+      <label class="opt"><input type="radio" name="desired" value="일반고-남학교"> 일반고 (남학교)</label>
+      <label class="opt"><input type="radio" name="desired" value="일반고-여학교"> 일반고 (여학교)</label>
+      <label class="opt"><input type="radio" name="desired" value="일반고-남녀공학"> 일반고 (남녀공학)</label>
+      <label class="opt"><input type="radio" name="desired" value="일반고-전체"> 일반고 (구분 상관없어요)</label>
+      <label class="opt"><input type="radio" name="desired" value="특성화고"> 특성화고</label>
+      <label class="opt"><input type="radio" name="desired" value="마이스터고"> 마이스터고</label>
+      <label class="opt"><input type="radio" name="desired" value="특목고"> 특목고</label>
+      <label class="opt"><input type="radio" name="desired" value="자율형 사립고"> 자율형 사립고</label>
+      <label class="opt"><input type="radio" name="desired" value="아직 모르겠어요" checked> 아직 모르겠어요</label>
+    </div>
+  </div>
+
+  <div class="field">
+    <span class="q">2. 현재 나의 학업 성취도는 어느 정도인가요?</span>
+    <div class="options">
+      <label class="opt"><input type="radio" name="achievement" value="높음"> 매우 자신 있어요</label>
+      <label class="opt"><input type="radio" name="achievement" value="중상"> 비교적 자신 있어요</label>
+      <label class="opt"><input type="radio" name="achievement" value="보통" checked> 보통이에요</label>
+      <label class="opt"><input type="radio" name="achievement" value="성장"> 더 노력하고 싶어요</label>
+    </div>
+  </div>
+
+  <div class="field">
+    <span class="q">3. 좋아하거나 자신 있는 교과목은? (복수 선택)</span>
+    <div class="options" id="likes">
+      <label class="opt"><input type="checkbox" value="국어"> 국어</label>
+      <label class="opt"><input type="checkbox" value="영어"> 영어</label>
+      <label class="opt"><input type="checkbox" value="수학"> 수학</label>
+      <label class="opt"><input type="checkbox" value="사회"> 사회</label>
+      <label class="opt"><input type="checkbox" value="역사"> 역사</label>
+      <label class="opt"><input type="checkbox" value="과학"> 과학</label>
+      <label class="opt"><input type="checkbox" value="음악"> 음악</label>
+      <label class="opt"><input type="checkbox" value="미술"> 미술</label>
+      <label class="opt"><input type="checkbox" value="체육"> 체육</label>
+      <label class="opt"><input type="checkbox" value="기술가정"> 기술가정</label>
+      <label class="opt"><input type="checkbox" value="정보컴퓨터"> 정보컴퓨터</label>
+      <label class="opt"><input type="checkbox" value="없음"> 없음</label>
+    </div>
+  </div>
+
+  <div class="field">
+    <span class="q">4. 상대적으로 부담스럽거나 선호하지 않는 교과목은? (복수 선택)</span>
+    <div class="options" id="dislikes">
+      <label class="opt"><input type="checkbox" value="국어"> 국어</label>
+      <label class="opt"><input type="checkbox" value="영어"> 영어</label>
+      <label class="opt"><input type="checkbox" value="수학"> 수학</label>
+      <label class="opt"><input type="checkbox" value="사회"> 사회</label>
+      <label class="opt"><input type="checkbox" value="역사"> 역사</label>
+      <label class="opt"><input type="checkbox" value="과학"> 과학</label>
+      <label class="opt"><input type="checkbox" value="음악"> 음악</label>
+      <label class="opt"><input type="checkbox" value="미술"> 미술</label>
+      <label class="opt"><input type="checkbox" value="체육"> 체육</label>
+      <label class="opt"><input type="checkbox" value="기술가정"> 기술가정</label>
+      <label class="opt"><input type="checkbox" value="정보컴퓨터"> 정보컴퓨터</label>
+      <label class="opt"><input type="checkbox" value="없음"> 없음</label>
+    </div>
+  </div>
+
+  <div class="btnrow">
+    <span></span>
+    <button class="btn primary" onclick="next(2)">다음 질문으로 →</button>
+  </div>
+</section>
+
+<!-- STEP 2 -->
+<section class="panel hidden" id="step2">
+  <div class="step-guide">
+    <div class="dubu-sprite sprite-mini sprite-think" role="img" aria-label="고민하는 두부쌤"></div>
+    <div class="bubble">
+      <h2>🌈 나의 관심과 꿈을 알아봐요</h2>
+      <p>진로가 아직 정해지지 않아도 괜찮아요. 흥미가 가는 방향을 골라 주세요!</p>
+    </div>
+  </div>
+
+  <div class="field">
+    <span class="q">5. 관심 있는 진로 분야는? (복수 선택)</span>
+    <div class="options" id="careers">
+      <label class="opt"><input type="checkbox" value="의료·보건"> 의료·보건</label>
+      <label class="opt"><input type="checkbox" value="과학·공학·IT"> 과학·공학·IT</label>
+      <label class="opt"><input type="checkbox" value="예술·디자인·콘텐츠"> 예술·디자인·콘텐츠</label>
+      <label class="opt"><input type="checkbox" value="체육·스포츠"> 체육·스포츠</label>
+      <label class="opt"><input type="checkbox" value="경영·금융·창업"> 경영·금융·창업</label>
+      <label class="opt"><input type="checkbox" value="조리·관광·서비스"> 조리·관광·서비스</label>
+      <label class="opt"><input type="checkbox" value="농생명·환경·동물"> 농생명·환경·동물</label>
+      <label class="opt"><input type="checkbox" value="인문·사회·교육"> 인문·사회·교육</label>
+      <label class="opt"><input type="checkbox" value="아직 탐색 중"> 아직 탐색 중</label>
+    </div>
+  </div>
+
+  <div class="field">
+    <span class="q">6. 어떤 방식으로 배우는 것이 더 즐겁나요?</span>
+    <div class="options">
+      <label class="opt"><input type="radio" name="learning" value="이론" checked> 책과 개념을 깊이 공부하기</label>
+      <label class="opt"><input type="radio" name="learning" value="실습"> 직접 만들고 실습하기</label>
+      <label class="opt"><input type="radio" name="learning" value="균형"> 이론과 실습을 골고루</label>
+      <label class="opt"><input type="radio" name="learning" value="탐구"> 프로젝트·탐구 활동하기</label>
+    </div>
+  </div>
+
+  <div class="field">
+    <span class="q">7. 나의 성격과 가까운 모습은? (복수 선택)</span>
+    <div class="options" id="personality">
+      <label class="opt"><input type="checkbox" value="호기심 많고 탐구적"> 호기심 많고 탐구적</label>
+      <label class="opt"><input type="checkbox" value="꼼꼼하고 계획적"> 꼼꼼하고 계획적</label>
+      <label class="opt"><input type="checkbox" value="창의적이고 표현을 좋아함"> 창의적이고 표현을 좋아함</label>
+      <label class="opt"><input type="checkbox" value="활동적이고 도전적"> 활동적이고 도전적</label>
+      <label class="opt"><input type="checkbox" value="사람을 돕고 협력함"> 사람을 돕고 협력함</label>
+      <label class="opt"><input type="checkbox" value="차분하고 꾸준함"> 차분하고 꾸준함</label>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="mbti">8. 나의 MBTI는? (선택 사항)</label>
+    <select id="mbti">
+      <option value="">아직 모르거나 선택하지 않을래요</option>
+      <option>ISTJ</option><option>ISFJ</option><option>INFJ</option><option>INTJ</option>
+      <option>ISTP</option><option>ISFP</option><option>INFP</option><option>INTP</option>
+      <option>ESTP</option><option>ESFP</option><option>ENFP</option><option>ENTP</option>
+      <option>ESTJ</option><option>ESFJ</option><option>ENFJ</option><option>ENTJ</option>
+    </select>
+    <p class="tip" style="margin-top:8px">MBTI는 참고용으로만 활용해요. 성격이나 진로를 결정하는 기준은 아니에요.</p>
+  </div>
+
+  <div class="field">
+    <span class="q">9. 어느 지역의 학교를 알아보고 싶나요?</span>
+    <div class="options">
+      <label class="opt"><input type="radio" name="region" value="천안" checked> 천안 중심</label>
+      <label class="opt"><input type="radio" name="region" value="충남"> 충남 전체</label>
+      <label class="opt"><input type="radio" name="region" value="전국"> 다른 지역도 좋아요</label>
+    </div>
+  </div>
+
+  <div class="btnrow">
+    <button class="btn secondary" onclick="next(1)">← 이전</button>
+    <button class="btn primary" onclick="recommend()">나에게 맞는 학교 찾기 ✨</button>
+  </div>
+</section>
+
+<!-- STEP 3 -->
+<section class="panel hidden" id="step3">
+  <div class="step-guide">
+    <div class="dubu-sprite sprite-mini sprite-star" role="img" aria-label="별을 들고 기뻐하는 두부쌤"></div>
+    <div class="bubble">
+      <h2>🎀 나에게 어울리는 고등학교 탐험 결과!</h2>
+      <p id="greeting"></p>
+    </div>
+  </div>
+
+  <div class="tip">추천 1, 2, 3 카드를 클릭해 보세요! 선택한 유형에 따라 아래의 <b>마음에 드는 학교 선택지</b>가 달라집니다.</div>
+  <div class="cards" id="recommendations"></div>
+
+  <div class="field">
+    <h3>💗 이제 가장 마음에 드는 학교를 선택해 봐요</h3>
+    <p class="sub">선택한 추천 유형에 맞는 학교 중에서 고르거나, 목록에 없는 학교를 직접 입력할 수 있어요.</p>
+    <div id="selectedTypeText" class="tip" style="margin:12px 0"></div>
+
+    <div id="genderFilterBar" class="gender-filter-bar hidden">
+      <span>🏫 일반고 구분:</span>
+      <button type="button" class="g-btn" data-gender="전체" onclick="setGenderFilter('전체')">전체</button>
+      <button type="button" class="g-btn" data-gender="남학교" onclick="setGenderFilter('남학교')">남학교</button>
+      <button type="button" class="g-btn" data-gender="여학교" onclick="setGenderFilter('여학교')">여학교</button>
+      <button type="button" class="g-btn" data-gender="남녀공학" onclick="setGenderFilter('남녀공학')">남녀공학</button>
+    </div>
+
+    <div id="schoolChoices"></div>
+
+    <label class="selectschool">
+      <input type="radio" name="chosen" value="직접입력">
+      <div>
+        <strong>다른 지역 또는 목록에 없는 학교 직접 입력</strong>
+        <div class="s-meta">원하는 학교가 목록에 없다면 직접 이름을 적어 탐색 카드를 만들어 보세요.</div>
+      </div>
+    </label>
+    <div id="customWrap" class="hidden" style="margin-top:10px">
+      <input id="customSchool" type="text" placeholder="학교명과 지역을 입력해 주세요 (예: 서울예술고등학교 / 서울)">
+    </div>
+  </div>
+
+  <div class="btnrow">
+    <button class="btn secondary" onclick="next(2)">← 답변 수정</button>
+    <button class="btn primary" onclick="showInfo()">선택한 학교 정보 보기 →</button>
+  </div>
+</section>
+
+<!-- STEP 4 -->
+<section class="panel hidden" id="step4">
+  <h2>🏫 나의 고등학교 선택 카드</h2>
+  <p class="sub">내가 선택한 학교의 핵심 정보와 중학교 준비 방법을 한눈에 살펴봐요.</p>
+  <div class="infographic" id="schoolInfo"></div>
+
+  <div class="note" style="margin-top:16px">
+    <b>꼭 기억해요!</b><br>
+    전기학교에 지원하여 합격한 경우 후기학교에 지원할 수 없습니다. 실제 지원 전에는 2027학년도 모집요강, 교육과정, 통학 여건 및 전형 방법을 반드시 확인하고 보호자와 충분히 상의해 주세요.
+  </div>
+
+  <div class="result-actions">
+    <button class="btn secondary" onclick="next(3)">← 학교 선택으로 돌아가기</button>
+    <button class="btn primary" onclick="location.reload()">처음부터 다시 탐험하기</button>
+  </div>
+</section>
+
+<div class="footer">
+  두부쌤과 함께하는 고등학교 탐험대 · 2027학년도 충남 고등학교 입학전형 현황(2026.3.1. 기준) 반영<br>
+  본 페이지는 진로 탐색을 돕는 참고 자료이며 합격 가능성이나 공식 진학 상담 결과를 보장하지 않습니다.
+</div>
+</div>
+
+<script>
+const TYPE_INFO = {
+  "일반고": {
+    desc: "국어·영어·수학 등 기초 교과를 균형 있게 배우며, 고교학점제를 통해 진로에 맞는 선택과목을 폭넓게 탐색할 수 있어요.",
+    period: "후기학교",
+    admission: "내신 성적 중심 (후기 원서접수 12.9.~10. / 천안·아산 교육감 전형 또는 학교장 전형)",
+    path: "4년제·전문대학 진학 및 다양한 전공 탐색",
+    stats: { study: 85, practice: 45, activity: 85 },
+    prep: [
+      "국어·영어·수학·사회·과학 기초 개념을 탄탄하게 다지고 나만의 공부 습관을 만들어 두세요.",
+      "독서와 동아리 활동을 통해 관심 있는 진로 분야를 2~3개 정도로 좁혀 보면 고교학점제 선택에 큰 도움이 돼요.",
+      "지망 학교의 남/여/공학 여부, 교육과정 편제표, 통학 거리를 미리 살펴보며 지망 순위를 고민해 보세요."
+    ]
+  },
+  "특성화고": {
+    desc: "특정 분야의 전문 지식과 실습 중심 교육을 통해 자격증 취득, 조기 취업, 동일계 대학 진학을 함께 준비할 수 있어요.",
+    period: "전기학교",
+    admission: "전기 원서접수 12.2.(수)~3.(목) · 내신 성적 + 출결·봉사·면접(학교별 상이)",
+    path: "국가기술자격증 취득, 우수 기업 취업, 특성화고 특별전형 대학 진학",
+    stats: { study: 55, practice: 95, activity: 80 },
+    prep: [
+      "관심 있는 학과가 실제로 무엇을 배우는지 학교 홈페이지나 진로 체험 프로그램으로 미리 확인해 보세요.",
+      "특성화고는 성실한 학교생활이 매우 중요해요! 출결 관리와 기본 교과 내신을 꾸준히 챙겨 두세요.",
+      "관련 분야 취미 활동, 동아리 경험을 쌓아 두면 면접과 특별전형에서 큰 강점이 됩니다."
+    ]
+  },
+  "마이스터고": {
+    desc: "산업계 수요에 맞춘 최고 수준의 기술 명장 양성 학교예요. 실습·기숙사 지원이 탄탄하고 졸업 후 우수 기업 취업에 강점이 있어요.",
+    period: "전기학교",
+    admission: "전기학교 선발 · 내신 성적 + 인적성 검사 + 심층 면접(전국 단위 선발)",
+    path: "대기업·공기업·강소기업 영 마이스터 취업 및 선취업 후진학",
+    stats: { study: 70, practice: 98, activity: 75 },
+    prep: [
+      "전기·기계·반도체·스마트팩토리·식품 등 지원 분야에 대한 진정성 있는 관심을 보여줄 탐구·제작 경험을 만들어 두세요.",
+      "수학·과학·정보·기술가정 교과와 성실한 출결 관리는 마이스터고 전형의 기본이에요.",
+      "기숙사 생활을 하는 경우가 많으니 스스로 시간을 관리하고 친구들과 협력하는 습관을 길러 보세요."
+    ]
+  },
+  "특목고": {
+    desc: "과학, 외국어, 예술, 체육 등 특정 분야에 뚜렷한 재능과 열정이 있는 학생들이 모여 심화 교육을 받는 학교예요.",
+    period: "전기/후기학교",
+    admission: "과학·예술·체육고(전기) / 외국어고(후기 12.8.~10.) · 내신+면접 또는 전공 실기",
+    path: "전공 분야 심화 대학 진학 및 전문 인재 성장",
+    stats: { study: 92, practice: 80, activity: 90 },
+    prep: [
+      "지원 분야(외국어·과학·예술·체육)의 핵심 교과 성적이나 전공 실기 역량을 중학교 때부터 꾸준히 키워 두세요.",
+      "단순 암기보다 '왜 그럴까?' 질문하며 스스로 탐구한 보고서, 독서, 프로젝트 기록을 차곡차곡 모아 두세요.",
+      "전형 시기가 빠르므로 중3 1학기 전에 해당 학교의 최신 모집요강을 꼭 확인하세요."
+    ]
+  },
+  "자율형 사립고": {
+    desc: "학교만의 특색 있는 자율 교육과정과 다양한 동아리·탐구 활동, 면학 분위기를 바탕으로 자기주도적 진학을 준비해요.",
+    period: "후기학교",
+    admission: "후기 원서접수 12.8.(화)~10.(목) · 자기주도학습전형(교과 내신 + 자소서 + 면접)",
+    path: "주요 대학 진학 및 융합·글로벌 리더 성장",
+    stats: { study: 95, practice: 55, activity: 95 },
+    prep: [
+      "전 과목에서 고른 내신 성적을 유지하고, 스스로 계획을 세워 공부하는 자기주도 학습 습관을 다져 두세요.",
+      "깊이 있는 독서와 토론, 탐구 활동을 통해 나만의 진로 스토리와 관심 주제를 정리해 두면 좋아요.",
+      "학교별 지원 자격(전국/충남 단위 등)과 기숙사 생활 여건을 보호자와 함께 미리 점검해 보세요."
+    ]
+  }
+};
+
+// 2027학년도 충남 고등학교 현황(2026.3.1. 현재) 공식 PDF 기반 데이터베이스
+const SCHOOLS = [
+  // === 일반고 - 천안 (교육감 전형 13교 + 특수지 1교) ===
+  // 남학교 (2교)
+  { id:"gen_ca_m1", name:"천안고등학교", type:"일반고", gender:"남학교", region:"천안", area:"충남 천안시", feature:"천안 교육감 전형 남고 · 오랜 전통과 탄탄한 진학 지도, 다양한 교과 심화 동아리 운영", curriculum:"고교학점제 기반 인문·자연·공학 선택과목 및 탐구 프로그램" },
+  { id:"gen_ca_m2", name:"천안중앙고등학교", type:"일반고", gender:"남학교", region:"천안", area:"충남 천안시", feature:"천안 교육감 전형 남고 · 과학중점과정 운영 및 이공계·의약학 탐구 활동이 활발함", curriculum:"수학·과학 심화 과목, 실험·과제연구 및 진로 맞춤형 선택과목", stats:{study:90,practice:65,activity:88} },
+
+  // 여학교 (3교)
+  { id:"gen_ca_f1", name:"천안여자고등학교", type:"일반고", gender:"여학교", region:"천안", area:"충남 천안시", feature:"천안 교육감 전형 여고 · 균형 잡힌 교과 지도와 활발한 학생 자치·진로 탐색 활동", curriculum:"인문사회·자연과학 융합 선택과목 및 진로 집중 프로그램" },
+  { id:"gen_ca_f2", name:"복자여자고등학교", type:"일반고", gender:"여학교", region:"천안", area:"충남 천안시", feature:"천안 교육감 전형 사립 여고 · 따뜻한 인성 교육과 체계적인 진로·진학 상담 시스템", curriculum:"인문·자연·예체능 균형 교육과정 및 독서·토론 프로그램" },
+  { id:"gen_ca_f3", name:"북일여자고등학교", type:"일반고", gender:"여학교", region:"천안", area:"충남 천안시", feature:"천안 교육감 전형 사립 여고 · 우수한 면학 분위기와 학생 주도 학술·진로 탐구 프로그램", curriculum:"심화 교과 선택, 외국어·인문·자연 융합 탐구 및 동아리 활동" },
+
+  // 남녀공학 (8교 + 특수지 목천고)
+  { id:"gen_ca_c1", name:"천안불당고등학교", type:"일반고", gender:"남녀공학", region:"천안", area:"충남 천안시", feature:"천안 교육감 전형 공학고 · 쾌적한 교육 환경과 다양한 학생 주도 탐구·동아리 활동", curriculum:"고교학점제 선도 운영, 다양한 진로 선택 및 융합 과목" },
+  { id:"gen_ca_c2", name:"천안쌍용고등학교", type:"일반고", gender:"남녀공학", region:"천안", area:"충남 천안시", feature:"천안 교육감 전형 공학고 · 창의융합 교육과 활발한 과학·인문 프로젝트 활동", curriculum:"진로 맞춤형 선택과목, SW·AI 및 융합 탐구 교육과정" },
+  { id:"gen_ca_c3", name:"천안청수고등학교", type:"일반고", gender:"남녀공학", region:"천안", area:"충남 천안시", feature:"천안 교육감 전형 공학고 · 활발한 진로·진학 지도와 균형 잡힌 교과·비교과 프로그램", curriculum:"고교학점제 기반 인문·자연·예체능 맞춤형 선택과목" },
+  { id:"gen_ca_c4", name:"천안월봉고등학교", type:"일반고", gender:"남녀공학", region:"천안", area:"충남 천안시", feature:"천안 교육감 전형 공학고 · 학생 참여형 수업과 다양한 진로 체험·동아리 활동", curriculum:"인문사회·자연과학 균형 교육과정 및 진로 탐색 프로젝트" },
+  { id:"gen_ca_c5", name:"천안신당고등학교", type:"일반고", gender:"남녀공학", region:"천안", area:"충남 천안시", feature:"천안 교육감 전형 공학고 · 차분한 학습 분위기와 맞춤형 진학 상담 지원", curriculum:"기초 학력 강화 및 진로 선택과목 중심 교육과정" },
+  { id:"gen_ca_c6", name:"천안오성고등학교", type:"일반고", gender:"남녀공학", region:"천안", area:"충남 천안시", feature:"천안 교육감 전형 공학고 · 다양한 교과 연계 활동과 활발한 학생 자치 문화", curriculum:"고교학점제 선택과목 및 융합 탐구 프로그램" },
+  { id:"gen_ca_c7", name:"천안업성고등학교", type:"일반고", gender:"남녀공학", region:"천안", area:"충남 천안시", feature:"천안 교육감 전형 공학고 · 체계적인 진로 설계 지원과 창의적 체험활동이 풍부함", curriculum:"인문·자연·공학 계열별 맞춤형 선택과목 운영" },
+  { id:"gen_ca_c8", name:"천안두정고등학교", type:"일반고", gender:"남녀공학", region:"천안", area:"충남 천안시", feature:"천안 교육감 전형 공학고 · 도심 접근성이 좋고 다양한 진로·교과 동아리 운영", curriculum:"고교학점제 기반 학생 선택 중심 교육과정" },
+  { id:"gen_ca_c9", name:"목천고등학교", type:"일반고", gender:"남녀공학", region:"천안", area:"충남 천안시", feature:"후기 특수지학교 · 기숙사 운영 및 맞춤형 소규모 진학 지도, 체육 특기 육성", curriculum:"기초 교과 심화, 특색 체육 및 진로 맞춤형 교육과정" },
+
+  // === 일반고 - 아산 (9교) & 충남 주요 시·군 ===
+  { id:"gen_cn_c1", name:"국립공주대부설고등학교", type:"일반고", gender:"남녀공학", region:"충남", area:"충남 공주시", feature:"전국 단위 모집 자율학교 · 전교생 기숙사 및 자기주도 탐구 중심", curriculum:"심화 교과, 과제연구(R&E), 다양한 학생 주도 학술 동아리", admission:"후기학교 · 전국 단위 모집(내신 중심)", stats:{study:95,practice:50,activity:92} },
+  { id:"gen_cn_m1", name:"한일고등학교", type:"일반고", gender:"남학교", region:"충남", area:"충남 공주시", feature:"전국 단위 모집 자율학교 · 전교생 기숙사 기반의 깊은 면학 분위기", curriculum:"인문·자연 심화 교육과정, 멘토링 및 토론 중심 학습", admission:"후기학교 · 전국 단위 모집(남학교, 기숙사)", stats:{study:95,practice:45,activity:90} },
+  { id:"gen_cn_c2", name:"이순신고등학교", type:"일반고", gender:"남녀공학", region:"충남", area:"충남 아산시", feature:"아산 교육감 전형 공학고 · 최신 교육 시설과 고교학점제 특화 운영", curriculum:"AI·SW 융합 및 다양한 학생 선택형 진로 교육과정" },
+  { id:"gen_cn_c3", name:"아산충무고등학교", type:"일반고", gender:"남녀공학", region:"충남", area:"충남 아산시", feature:"아산 교육감 전형 공학고 · 쾌적한 신설 교육 환경과 학생 주도 탐구 활동", curriculum:"고교학점제 기반 진로 맞춤형 선택과목 운영" },
+  { id:"gen_cn_c4", name:"배방고등학교", type:"일반고", gender:"남녀공학", region:"충남", area:"충남 아산시", feature:"아산 교육감 전형 공학고 · 활발한 동아리 활동과 균형 잡힌 진학 지도", curriculum:"인문·자연·공학 계열별 선택과목 및 탐구 활동" },
+  { id:"gen_cn_c5", name:"설화고등학교", type:"일반고", gender:"남녀공학", region:"충남", area:"충남 아산시", feature:"아산 교육감 전형 공학고 · 다양한 교과 융합 프로그램 및 진로 체험 운영", curriculum:"학생 선택 중심 고교학점제 교육과정" },
+  { id:"gen_cn_c6", name:"온양용화고등학교", type:"일반고", gender:"남녀공학", region:"충남", area:"충남 아산시", feature:"아산 교육감 전형 공학고 · 체계적인 학습 지도와 활발한 학생 자치", curriculum:"인문사회·자연과학 균형 선택과목 운영" },
+  { id:"gen_cn_m2", name:"온양고등학교", type:"일반고", gender:"남학교", region:"충남", area:"충남 아산시", feature:"아산 교육감 전형 남고 · 오랜 전통과 탄탄한 진학 프로그램", curriculum:"고교학점제 맞춤형 선택과목 및 진로 체험 활동" },
+  { id:"gen_cn_m3", name:"아산고등학교", type:"일반고", gender:"남학교", region:"충남", area:"충남 아산시", feature:"아산 교육감 전형 사립 남고 · 체계적인 면학 관리와 진학 지도", curriculum:"인문·자연 심화 선택과목 및 동아리 활동" },
+  { id:"gen_cn_f1", name:"온양여자고등학교", type:"일반고", gender:"여학교", region:"충남", area:"충남 아산시", feature:"아산 교육감 전형 여고 · 탄탄한 진학 지도와 다양한 동아리 활동", curriculum:"인문·자연·예체능 균형 선택과목 및 독서·탐구 프로그램" },
+  { id:"gen_cn_f2", name:"한올고등학교", type:"일반고", gender:"여학교", region:"충남", area:"충남 아산시", feature:"아산 사립 여고 · 일반고 과정과 특성화학과(전기)를 함께 운영", curriculum:"인문·자연 진학 과정 및 특성화학과 실무 교육 병행" },
+  { id:"gen_cn_m4", name:"공주고등학교", type:"일반고", gender:"남학교", region:"충남", area:"충남 공주시", feature:"자율형 공립고 · 오랜 전통과 심화 교과·탐구 프로그램 운영", curriculum:"자율형 공립고 특색 교육과정 및 진로 맞춤형 선택과목" },
+  { id:"gen_cn_f3", name:"공주여자고등학교", type:"일반고", gender:"여학교", region:"충남", area:"충남 공주시", feature:"공주 지역 대표 여고 · 따뜻한 학교 문화와 체계적인 진학 관리", curriculum:"인문사회·자연과학 균형 선택과목 및 독서·토론 프로그램" },
+  { id:"gen_cn_f4", name:"서산여자고등학교", type:"일반고", gender:"여학교", region:"충남", area:"충남 서산시", feature:"서산 지역 대표 여고 · 체계적인 진학 관리와 다양한 진로 활동", curriculum:"인문사회·자연과학 심화 선택과목 및 진로 프로젝트" },
+
+  // 일반고 - 전국
+  { id:"gen_kr_c1", name:"과학중점 일반고등학교(전국)", type:"일반고", gender:"남녀공학", region:"전국", area:"전국 주요 지역", feature:"일반고 내에서 수학·과학 심화 과목과 실험·탐구 활동을 집중 이수", curriculum:"물리·화학·생명과학·지구과학 심화 및 과제연구", stats:{study:92,practice:75,activity:88} },
+  { id:"gen_kr_c2", name:"예술·체육중점 일반고등학교(전국)", type:"일반고", gender:"남녀공학", region:"전국", area:"전국 주요 지역", feature:"일반고 교육과정을 유지하면서 미술·음악·체육 실기를 체계적으로 지원", curriculum:"전공 실기 심화 과목 및 포트폴리오·입시 지도", stats:{study:75,practice:90,activity:85} },
+
+  // === 특성화고 - 천안 (6교 전원 반영) ===
+  { id:"voc_ca_1", name:"천안공업고등학교", type:"특성화고", region:"천안", area:"충남 천안시", feature:"기계·전기·전자·건축·토목 등 공학 실무 중심의 대표 특성화고", curriculum:"전공 실습, 국가기술자격증 취득, 산학일체형 도제학교 운영" },
+  { id:"voc_ca_2", name:"천안상업고등학교", type:"특성화고", region:"천안", area:"충남 천안시", feature:"경영·회계·금융·소프트웨어·마케팅 분야 실무 인재 양성", curriculum:"비즈니스 실무, IT·콘텐츠 제작, 금융·공기업 취업 대비반" },
+  { id:"voc_ca_3", name:"천안여자상업고등학교", type:"특성화고", gender:"여학교", region:"천안", area:"충남 천안시", feature:"회계·금융·사무행정·디자인·IT 분야에 특화된 천안 대표 여자 특성화고", curriculum:"금융·공기업·대기업 취업 맞춤형 실무, 자격증 및 진학 대비" },
+  { id:"voc_ca_4", name:"천안제일고등학교", type:"특성화고", region:"천안", area:"충남 천안시", feature:"농생명·반려동물·스마트팜·식품 분야 특화 특성화고", curriculum:"동물자원·반려동물 케어, 스마트 원예, 식품가공 실습" },
+  { id:"voc_ca_5", name:"병천고등학교", type:"특성화고", region:"천안", area:"충남 천안시", feature:"조리·미용 분야에 특화된 실무 중심 특성화고", curriculum:"한식·양식·제과제빵 조리 실습, 헤어·메이크업·피부미용" },
+  { id:"voc_ca_6", name:"충남관광보건고등학교", type:"특성화고", region:"천안", area:"충남 천안시", feature:"관광·외식·보건간호 분야 실무 인재를 양성하는 특성화고", curriculum:"보건간호 실습, 호텔·관광 서비스 및 외식조리 전문 교육" },
+
+  // === 특성화고 - 충남 주요교 ===
+  { id:"voc_cn_1", name:"공주생명과학고등학교", type:"특성화고", region:"충남", area:"충남 공주시", feature:"농업·생명과학·식품·조경 분야 특화 특성화고", curriculum:"스마트농업, 식품가공, 산림·조경, 농산업 기계 실습" },
+  { id:"voc_cn_2", name:"국방항공고등학교", type:"특성화고", region:"충남", area:"충남 논산시", feature:"국방·항공 정비 및 부사관·항공기술 인재 양성 특성화고", curriculum:"항공정비, 드론·국방기술 실무 및 부사관 진로 과정" },
+  { id:"voc_cn_3", name:"한국국제비즈니스고등학교", type:"특성화고", region:"충남", area:"충남 논산시", feature:"글로벌 비즈니스·무역·회계·IT 융합 실무 특성화고", curriculum:"국제통상, 외국어 비즈니스, 회계·마케팅 및 디지털 실무" },
+  { id:"voc_cn_4", name:"충남드론항공고등학교", type:"특성화고", region:"충남", area:"충남 홍성군", feature:"드론·항공 정비 및 항공전자 분야 특화 특성화고", curriculum:"드론 조종·정비 국가자격증, 항공기계 및 미래 모빌리티 실습" },
+  { id:"voc_cn_5", name:"한국K-POP고등학교", type:"특성화고", region:"충남", area:"충남 홍성군", feature:"보컬·댄스·미디·공연예술 등 K-POP 실용음악 특화 특성화고", curriculum:"전공 실기 집중 수업, 음원 제작, 무대 공연 프로젝트" },
+  { id:"voc_cn_6", name:"한국미래문화고등학교", type:"특성화고", region:"충남", area:"충남 서천군", feature:"미래 문화·콘텐츠·생활 서비스 분야 특화 특성화고", curriculum:"콘텐츠 제작, 조리·베이커리 및 문화 서비스 실무 실습" },
+
+  // 특성화고 - 전국
+  { id:"voc_kr_1", name:"한국애니메이션고등학교", type:"특성화고", region:"전국", area:"경기 하남시", feature:"만화창작·애니메이션·영상연출·컴퓨터게임제작 특화", curriculum:"창작 실기 중심 프로젝트 및 포트폴리오 제작", admission:"내신 성적 + 전공 실기고사(전국 단위 모집)" },
+  { id:"voc_kr_2", name:"한국조리과학고등학교", type:"특성화고", region:"전국", area:"경기 시흥시", feature:"국내 대표 조리·외식 분야 특화 특성화고", curriculum:"전문 조리 실습, 외식경영, 글로벌 셰프 양성 과정" },
+
+  // === 마이스터고 - 충남 (6교 전원 반영) ===
+  { id:"mei_cn_1", name:"아산스마트팩토리마이스터고등학교", type:"마이스터고", region:"충남", area:"충남 아산시", feature:"천안 인접 · 스마트팩토리·로봇·자동화·IoT 분야 첨단 마이스터고", curriculum:"스마트 제조 설비, 로봇 제어, 산업용 SW 및 대기업 산학협력" },
+  { id:"mei_cn_2", name:"공주마이스터고등학교", type:"마이스터고", region:"충남", area:"충남 공주시", feature:"전기·전자·자동화 분야 영 마이스터 양성(전국 최상위 취업률)", curriculum:"SMT·전기제어·전자회로 집중 실습 및 기업 맞춤형 교육" },
+  { id:"mei_cn_3", name:"충남반도체마이스터고등학교", type:"마이스터고", region:"충남", area:"충남 예산군", feature:"반도체 장비·제조 분야 특화 마이스터고", curriculum:"반도체 공정·장비 유지보수, 클린룸 실습 및 산학 프로젝트" },
+  { id:"mei_cn_4", name:"연무마이스터고등학교", type:"마이스터고", region:"충남", area:"충남 논산시", feature:"자동차 부품·정밀기계 분야 특화 마이스터고", curriculum:"정밀가공, 금형, 자동차 부품 제조 및 스마트팩토리 실습" },
+  { id:"mei_cn_5", name:"합덕제철고등학교", type:"마이스터고", region:"충남", area:"충남 당진시", feature:"철강·기계·전기 분야 특화 마이스터고", curriculum:"철강 공정, 산업 설비, 자동화 제어 실무 교육" },
+  { id:"mei_cn_6", name:"한국식품마이스터고등학교", type:"마이스터고", region:"충남", area:"충남 부여군", feature:"국내 유일 식품 제조·품질관리 분야 특화 마이스터고", curriculum:"식품가공·품질분석·위생관리 실습 및 식품 대기업 산학협력" },
+
+  // 마이스터고 - 전국
+  { id:"mei_kr_1", name:"대덕소프트웨어마이스터고등학교", type:"마이스터고", region:"전국", area:"대전 유성구", feature:"소프트웨어·AI·임베디드 개발 분야 대표 마이스터고", curriculum:"코딩·프로젝트 중심 개발 교육, 해커톤 및 IT 기업 산학협력" },
+  { id:"mei_kr_2", name:"미림마이스터고등학교", type:"마이스터고", region:"전국", area:"서울 관악구", feature:"뉴미디어 소프트웨어·웹솔루션·디자인 융합 마이스터고", curriculum:"SW 개발과 UI/UX 디자인을 결합한 실무 프로젝트" },
+
+  // === 특목고 - 천안 & 충남 (5교 전원 반영) ===
+  { id:"spe_ca_1", name:"충남예술고등학교", type:"특목고", region:"천안", area:"충남 천안시", feature:"전기 특목고 · 음악·미술·무용 분야 예술 인재 양성", curriculum:"전공 실기 집중 수업, 정기 연주회·전시회 및 예술 심화 교육", admission:"전기학교 · 내신 성적 + 전공 실기고사", stats:{study:70,practice:98,activity:88} },
+  { id:"spe_cn_1", name:"충남디자인예술고등학교", type:"특목고", region:"충남", area:"충남 서천군", feature:"전기 특목고 · 만화애니메이션·시각디자인·패션디자인 특화 예술고", curriculum:"디자인·콘텐츠 창작 실기, 포트폴리오 및 예술 융합 프로젝트", admission:"전기학교 · 내신 성적 + 전공 실기고사", stats:{study:70,practice:98,activity:90} },
+  { id:"spe_cn_2", name:"충남외국어고등학교", type:"특목고", region:"충남", area:"충남 아산시", feature:"후기 특목고 · 영어·중국어·일본어·베트남어 등 어학 및 인문사회 심화", curriculum:"전공 외국어 회화·독해, 국제이해, 토론·에세이 중심 수업", admission:"후기 원서접수 12.8.~10. · 영어 내신 + 자소서 + 면접", stats:{study:94,practice:65,activity:92} },
+  { id:"spe_cn_3", name:"충남과학고등학교", type:"특목고", region:"충남", area:"충남 공주시", feature:"전기 특목고 · 수학·과학 분야 영재성과 탐구력을 키우는 과학고", curriculum:"수학·물리·화학·생명과학·정보 심화 및 R&E 연구 활동", admission:"전기학교 · 수학·과학 내신 + 서류평가 + 소집면접", stats:{study:98,practice:85,activity:90} },
+  { id:"spe_cn_4", name:"충남체육고등학교", type:"특목고", region:"충남", area:"충남 논산시", feature:"전기 특목고 · 전문 체육 인재 및 스포츠 지도자 양성", curriculum:"종목별 전문 훈련, 스포츠 과학 및 기초 교과 병행", admission:"전기학교 · 내신 + 전공 종목 실기·체력 평가", stats:{study:65,practice:98,activity:85} },
+
+  // 특목고 - 전국
+  { id:"spe_kr_1", name:"청심국제고등학교", type:"특목고", region:"전국", area:"경기 가평군", feature:"글로벌 리더 양성을 위한 국제 계열 특수목적고", curriculum:"영어 몰입 교육, 국제정치·경제, 글로벌 프로젝트" },
+  { id:"spe_kr_2", name:"서울예술고등학교", type:"특목고", region:"전국", area:"서울 종로구", feature:"국내 대표 음악·미술·무용 분야 예술 특목고", curriculum:"최고 수준의 전공 실기 교육 및 예술 교양 심화", stats:{study:72,practice:98,activity:90} },
+
+  // === 자율형 사립고 - 천안 & 충남 (2교 전원 반영) ===
+  { id:"aut_ca_1", name:"북일고등학교", type:"자율형 사립고", gender:"남학교", region:"천안", area:"충남 천안시", feature:"후기 자사고(남학교) · 전국 단위 모집, 국제과정 운영 및 풍부한 탐구 활동", curriculum:"자율 심화 교육과정, 과제연구, 글로벌 리더십 프로그램" },
+  { id:"aut_cn_1", name:"충남삼성고등학교", type:"자율형 사립고", gender:"남녀공학", region:"충남", area:"충남 아산시", feature:"후기 자사고(천안 인접) · 학생 선택형 디플로마 교육과정과 우수한 면학 환경", curriculum:"전공 트랙별 심화 선택과목, 1인 1기 예체능 및 탐구 활동" },
+
+  // 자율형 사립고 - 전국
+  { id:"aut_kr_1", name:"용인한국외국어대학교부설고등학교", type:"자율형 사립고", gender:"남녀공학", region:"전국", area:"경기 용인시", feature:"인문사회·자연과학·국제 계열 자율 교육과정의 대표 전국단위 자사고", curriculum:"학생 주도 연구, 토론식 수업, 다양한 선택 과목" },
+  { id:"aut_kr_2", name:"민족사관고등학교", type:"자율형 사립고", gender:"남녀공학", region:"전국", area:"강원 횡성군", feature:"민족 주체성 교육과 영재·토론 중심의 전국단위 자사고", curriculum:"국내·국제 진학 트랙, 무학년제 심화 수업 및 연구 활동" }
+];
+
+let currentRecs = [];
+let selectedRecIndex = 0;
+let activeGenderFilter = "전체";
+let userState = {};
+
+function bindNoneLogic(containerId) {
+  const box = document.getElementById(containerId);
+  const inputs = Array.from(box.querySelectorAll('input[type="checkbox"]'));
+  inputs.forEach(inp => {
+    inp.addEventListener('change', () => {
+      if (inp.value === '없음' && inp.checked) {
+        inputs.forEach(other => { if (other !== inp) other.checked = false; });
+      } else if (inp.value !== '없음' && inp.checked) {
+        const noneInp = inputs.find(other => other.value === '없음');
+        if (noneInp) noneInp.checked = false;
+      }
+    });
+  });
+}
+bindNoneLogic('likes');
+bindNoneLogic('dislikes');
+
+document.addEventListener('change', (e) => {
+  if (e.target.name === 'chosen') {
+    const customWrap = document.getElementById('customWrap');
+    if (e.target.value === '직접입력') {
+      customWrap.classList.remove('hidden');
+      document.getElementById('customSchool').focus();
+    } else {
+      customWrap.classList.add('hidden');
+    }
+  }
+});
+
+function next(step) {
+  [1, 2, 3, 4].forEach(n => {
+    document.getElementById('step' + n).classList.toggle('hidden', n !== step);
+  });
+  const titles = {
+    1: "STEP 1 · 나를 소개해요",
+    2: "STEP 2 · 관심과 꿈을 알아봐요",
+    3: "STEP 3 · 고등학교 탐험 결과",
+    4: "STEP 4 · 나의 고등학교 선택 카드"
+  };
+  document.getElementById('stepText').textContent = titles[step];
+  document.getElementById('stepCount').textContent = step + " / 4";
+  document.getElementById('bar').style.width = (step * 25) + "%";
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function getChecked(containerId) {
+  return Array.from(document.querySelectorAll(`#${containerId} input:checked`)).map(el => el.value);
+}
+
+function getSchoolsForType(type, region, genderFilter = "전체") {
+  let list = SCHOOLS.filter(s => s.type === type);
+
+  if (type === "일반고" && genderFilter !== "전체") {
+    list = list.filter(s => s.gender === genderFilter);
+  }
+
+  if (region === '천안') {
+    const ca = list.filter(s => s.region === '천안');
+    const cn = list.filter(s => s.region === '충남');
+    return ca.length >= 1 ? ca : cn;
+  }
+  if (region === '충남') {
+    return list.filter(s => s.region === '천안' || s.region === '충남');
+  }
+  return list;
+}
+
+function recommend() {
+  const nickname = document.getElementById('nickname').value.trim() || "멋진 탐험가";
+  const desiredRaw = document.querySelector('input[name="desired"]:checked').value;
+  const achievement = document.querySelector('input[name="achievement"]:checked').value;
+  const likes = getChecked('likes');
+  const dislikes = getChecked('dislikes');
+  const careers = getChecked('careers');
+  const learning = document.querySelector('input[name="learning"]:checked').value;
+  const personality = getChecked('personality');
+  const mbti = document.getElementById('mbti').value;
+  const region = document.querySelector('input[name="region"]:checked').value;
+
+  let desiredType = desiredRaw;
+  let preferredGender = "전체";
+  if (desiredRaw.startsWith("일반고-")) {
+    desiredType = "일반고";
+    preferredGender = desiredRaw.split("-")[1];
+  }
+
+  activeGenderFilter = preferredGender;
+  userState = { nickname, desiredType, preferredGender, achievement, likes, dislikes, careers, learning, personality, mbti, region };
+
+  const scores = { "일반고": 12, "특성화고": 10, "마이스터고": 9, "특목고": 8, "자율형 사립고": 8 };
+
+  if (desiredType !== "아직 모르겠어요" && scores[desiredType] !== undefined) scores[desiredType] += 10;
+  else scores["일반고"] += 4;
+
+  if (achievement === "높음") { scores["특목고"] += 7; scores["자율형 사립고"] += 7; scores["일반고"] += 4; }
+  if (achievement === "중상") { scores["일반고"] += 6; scores["자율형 사립고"] += 5; scores["특목고"] += 4; scores["마이스터고"] += 3; }
+  if (achievement === "보통") { scores["일반고"] += 5; scores["특성화고"] += 5; scores["마이스터고"] += 4; }
+  if (achievement === "성장") { scores["특성화고"] += 7; scores["마이스터고"] += 5; scores["일반고"] += 3; }
+
+  likes.forEach(s => {
+    if (["국어","영어","사회","역사"].includes(s)) { scores["일반고"] += 2; scores["자율형 사립고"] += 2; if (s === "영어") scores["특목고"] += 3; }
+    if (["수학","과학"].includes(s)) { scores["특목고"] += 3; scores["자율형 사립고"] += 2; scores["일반고"] += 2; scores["마이스터고"] += 1; }
+    if (["음악","미술","체육"].includes(s)) { scores["특목고"] += 4; scores["특성화고"] += 2; }
+    if (["기술가정","정보컴퓨터"].includes(s)) { scores["특성화고"] += 4; scores["마이스터고"] += 5; }
+  });
+
+  dislikes.forEach(s => {
+    if (["국어","영어","수학","과학"].includes(s)) { scores["특성화고"] += 1.5; scores["특목고"] -= 1; scores["자율형 사립고"] -= 1; }
+    if (["기술가정","정보컴퓨터"].includes(s)) { scores["마이스터고"] -= 2; scores["특성화고"] -= 1; }
+  });
+
+  careers.forEach(c => {
+    if (c === "의료·보건") { scores["일반고"] += 4; scores["자율형 사립고"] += 4; scores["특목고"] += 2; }
+    if (c === "과학·공학·IT") { scores["마이스터고"] += 5; scores["특목고"] += 4; scores["특성화고"] += 3; scores["자율형 사립고"] += 2; }
+    if (c === "예술·디자인·콘텐츠") { scores["특목고"] += 5; scores["특성화고"] += 5; }
+    if (c === "체육·스포츠") { scores["특목고"] += 5; scores["일반고"] += 2; }
+    if (c === "경영·금융·창업") { scores["특성화고"] += 5; scores["일반고"] += 3; scores["자율형 사립고"] += 2; }
+    if (c === "조리·관광·서비스" || c === "농생명·환경·동물") { scores["특성화고"] += 6; }
+    if (c === "인문·사회·교육") { scores["일반고"] += 5; scores["자율형 사립고"] += 4; scores["특목고"] += 3; }
+    if (c === "아직 탐색 중") { scores["일반고"] += 6; }
+  });
+
+  if (learning === "이론") { scores["일반고"] += 4; scores["자율형 사립고"] += 5; scores["특목고"] += 4; }
+  if (learning === "실습") { scores["특성화고"] += 6; scores["마이스터고"] += 6; }
+  if (learning === "균형") { scores["일반고"] += 4; scores["특성화고"] += 3; scores["자율형 사립고"] += 3; }
+  if (learning === "탐구") { scores["자율형 사립고"] += 5; scores["특목고"] += 5; scores["마이스터고"] += 3; }
+
+  personality.forEach(p => {
+    if (p === "호기심 많고 탐구적") { scores["특목고"] += 3; scores["자율형 사립고"] += 3; }
+    if (p === "꼼꼼하고 계획적") { scores["자율형 사립고"] += 2; scores["마이스터고"] += 2; scores["일반고"] += 2; }
+    if (p === "창의적이고 표현을 좋아함") { scores["특목고"] += 2; scores["특성화고"] += 3; }
+    if (p === "활동적이고 도전적") { scores["마이스터고"] += 3; scores["특성화고"] += 2; }
+    if (p === "사람을 돕고 협력함" || p === "차분하고 꾸준함") { scores["일반고"] += 2; }
+  });
+
+  currentRecs = Object.entries(scores)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([type, score]) => ({ type, score }));
+
+  selectedRecIndex = 0;
+  document.getElementById('greeting').innerHTML =
+    `<b>${nickname}</b>님의 관심과 강점을 바탕으로 가장 잘 어울리는 고등학교 유형 TOP 3를 찾았어요!`;
+
+  renderRecCards();
+  renderSchoolChoices();
+  next(3);
+}
+
+function renderRecCards() {
+  const wrap = document.getElementById('recommendations');
+  wrap.innerHTML = currentRecs.map((rec, idx) => {
+    const info = TYPE_INFO[rec.type];
+    const previewSchools = getSchoolsForType(rec.type, userState.region, rec.type === "일반고" ? activeGenderFilter : "전체").slice(0, 3);
+    const isSelected = idx === selectedRecIndex;
+    const typeLabel = (rec.type === "일반고" && activeGenderFilter !== "전체") ? `일반고 (${activeGenderFilter})` : rec.type;
+    return `
+      <div class="rec ${isSelected ? 'chosen-rec' : ''}" onclick="selectRecType(${idx})">
+        <div>
+          <span class="rank">✨ 추천 ${idx + 1}</span>
+          <strong>${typeLabel}</strong>
+          <p>${info.desc}</p>
+          <div class="school-list">
+            ${previewSchools.map(s => `<span class="school">${s.name}</span>`).join('')}
+          </div>
+        </div>
+        <button type="button" class="choose-type">
+          ${isSelected ? '✓ 선택된 유형' : `추천 ${idx + 1} 학교 보기`}
+        </button>
+      </div>
+    `;
+  }).join('');
+}
+
+function selectRecType(idx) {
+  selectedRecIndex = idx;
+  renderRecCards();
+  renderSchoolChoices();
+}
+
+function setGenderFilter(gender) {
+  activeGenderFilter = gender;
+  renderRecCards();
+  renderSchoolChoices();
+}
+
+function renderSchoolChoices() {
+  const activeType = currentRecs[selectedRecIndex].type;
+  const filterBar = document.getElementById('genderFilterBar');
+
+  if (activeType === "일반고") {
+    filterBar.classList.remove('hidden');
+    filterBar.querySelectorAll('.g-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.gender === activeGenderFilter);
+    });
+  } else {
+    filterBar.classList.add('hidden');
+  }
+
+  const list = getSchoolsForType(activeType, userState.region, activeType === "일반고" ? activeGenderFilter : "전체");
+  const genderDesc = (activeType === "일반고" && activeGenderFilter !== "전체") ? ` · ${activeGenderFilter}` : "";
+
+  document.getElementById('selectedTypeText').innerHTML =
+    `현재 <b>추천 ${selectedRecIndex + 1} · ${activeType}${genderDesc}</b> (${userState.region} 기준, 총 ${list.length}교) 학교 목록을 보고 있어요.`;
+
+  const choicesWrap = document.getElementById('schoolChoices');
+  choicesWrap.innerHTML = list.map((s, idx) => `
+    <label class="selectschool">
+      <input type="radio" name="chosen" value="${s.id}" ${idx === 0 ? 'checked' : ''}>
+      <div>
+        <strong>${s.name}</strong>
+        <span class="badge">${s.type}</span>
+        ${s.gender ? `<span class="badge badge-pink">${s.gender}</span>` : ''}
+        <span class="badge badge-sky">${s.area}</span>
+        <div class="s-meta">${s.feature}</div>
+      </div>
+    </label>
+  `).join('');
+
+  document.getElementById('customWrap').classList.add('hidden');
+}
+
+function showInfo() {
+  const checked = document.querySelector('input[name="chosen"]:checked');
+  if (!checked) {
+    alert("마음에 드는 학교를 하나 선택해 주세요!");
+    return;
+  }
+
+  let schoolObj;
+  const activeType = currentRecs[selectedRecIndex].type;
+
+  if (checked.value === '직접입력') {
+    const customName = document.getElementById('customSchool').value.trim();
+    if (!customName) {
+      alert("직접 입력할 학교명을 적어 주세요!");
+      document.getElementById('customSchool').focus();
+      return;
+    }
+    schoolObj = {
+      name: customName,
+      type: activeType,
+      gender: activeType === "일반고" && activeGenderFilter !== "전체" ? activeGenderFilter : "",
+      area: userState.region + " / 직접 입력",
+      feature: `${userState.nickname}님이 직접 선택한 관심 학교예요. 학교 홈페이지와 학교알리미에서 교육과정과 특색 활동을 찾아보세요.`,
+      curriculum: "고교학점제 선택과목 편제표, 동아리 활동, 진로 진학 현황을 확인해 보는 것을 추천해요."
+    };
+  } else {
+    schoolObj = SCHOOLS.find(s => s.id === checked.value);
+  }
+
+  if (!schoolObj) {
+    alert("학교 정보를 불러오는 중 오류가 발생했습니다. 다시 선택해 주세요.");
+    return;
+  }
+
+  const typeMeta = TYPE_INFO[schoolObj.type] || TYPE_INFO["일반고"];
+  const stats = schoolObj.stats || typeMeta.stats;
+  const admission = schoolObj.admission || typeMeta.admission;
+  const path = schoolObj.path || typeMeta.path;
+  const prepList = schoolObj.prep || typeMeta.prep;
+
+  const likeText = userState.likes.length ? userState.likes.join(', ') : '미선택';
+  const careerText = userState.careers.length ? userState.careers.join(', ') : '탐색 중';
+  const mbtiText = userState.mbti ? ` · ${userState.mbti}` : '';
+
+  document.getElementById('schoolInfo').innerHTML = `
+    <div class="infohead">
+      <img class="dubu-result-img" src="dubu_hero.png" alt="응원하는 두부쌤">
+      <div>
+        <span class="badge">${typeMeta.period}</span>
+        <span class="badge">${schoolObj.type}</span>
+        ${schoolObj.gender ? `<span class="badge badge-pink">${schoolObj.gender}</span>` : ''}
+        <span class="badge badge-sky">📍 ${schoolObj.area}</span>
+        <h2>${schoolObj.name}</h2>
+        <p style="margin:0;color:var(--muted);font-size:14px"><b>${userState.nickname}</b>님(${userState.learning} 선호${mbtiText})의 2027 고등학교 탐험 카드</p>
+      </div>
+    </div>
+
+    <div class="infobody">
+      <div class="stat-strip">
+        <div class="stat-card">
+          <div class="stat-top"><span>📚 교과 심화 비중</span><span>${stats.study}%</span></div>
+          <div class="stat-bar-bg"><div class="stat-bar-fill" style="width:${stats.study}%"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top"><span>🛠️ 실습·체험 비중</span><span>${stats.practice}%</span></div>
+          <div class="stat-bar-bg"><div class="stat-bar-fill" style="width:${stats.practice}%"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top"><span>✨ 진로·동아리 활동</span><span>${stats.activity}%</span></div>
+          <div class="stat-bar-bg"><div class="stat-bar-fill" style="width:${stats.activity}%"></div></div>
+        </div>
+      </div>
+
+      <div class="infogrid">
+        <div class="infobox">
+          <small>🌸 학교의 주요 특징</small>
+          <strong>${schoolObj.feature}</strong>
+        </div>
+        <div class="infobox">
+          <small>📖 대표 교육과정 & 활동</small>
+          <strong>${schoolObj.curriculum}</strong>
+        </div>
+        <div class="infobox">
+          <small>🎯 2027 입학 전형 & 졸업 후 진로</small>
+          <strong>전형: ${admission}<br>진로: ${path}</strong>
+        </div>
+        <div class="infobox">
+          <small>💖 나와의 매칭 키워드</small>
+          <strong>좋아하는 과목: ${likeText}<br>관심 진로: ${careerText}</strong>
+        </div>
+      </div>
+
+      <div class="advice-box">
+        <div class="advice-head">
+          <div class="dubu-sprite sprite-mini sprite-idea" style="width:52px;height:52px;border-radius:16px" role="img" aria-label="조언하는 두부쌤"></div>
+          <h3>💌 두부쌤의 조언 · 중학교 때 이건 꼭 준비해 봐요!</h3>
+        </div>
+        <ul class="advice-list">
+          ${prepList.map((item, i) => `
+            <li>
+              <span class="advice-num">${i + 1}</span>
+              <span>${item}</span>
+            </li>
+          `).join('')}
+        </ul>
+      </div>
+    </div>
+  `;
+
+  next(4);
+}
+</script>
+</body>
+</html>
