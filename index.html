@@ -529,11 +529,6 @@ input:focus,select:focus{border-color:var(--lav);box-shadow:0 0 0 4px rgba(165,1
     </div>
 
     <div id="schoolChoices"></div>
-    <div class="tip" style="margin-top:16px"><b>학교 비교함</b> · 비교 목록에서 최종 선택할 학교를 골라 학생증 카드로 이동할 수 있어요.</div>
-    <div id="compareBox" class="panel" style="padding:16px;margin-top:12px">
-      <div id="compareList">비교함에 담긴 학교가 아직 없어요.</div>
-      <div id="compareActions" class="btnrow" style="margin-top:12px"></div>
-    </div>
 
     <label class="selectschool">
       <input type="radio" name="chosen" value="직접입력">
@@ -782,21 +777,8 @@ function next(step) {
   document.getElementById('stepText').textContent = titles[step];
   document.getElementById('stepCount').textContent = step + " / 4";
   document.getElementById('bar').style.width = (step * 25) + "%";
-  try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) {}
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-// onclick 속성에서 함수가 안정적으로 호출되도록 전역 등록
-window.next = next;
-window.recommend = recommend;
-window.showInfo = showInfo;
-window.addToCompare = addToCompare;
-window.removeFromCompare = removeFromCompare;
-window.clearCompare = clearCompare;
-window.chooseComparedSchool = chooseComparedSchool;
-window.renderCompareBox = renderCompareBox;
-renderCompareBox();
-window.selectRecType = selectRecType;
-window.setGenderFilter = setGenderFilter;
-
 
 function getChecked(containerId) {
   return Array.from(document.querySelectorAll(`#${containerId} input:checked`)).map(el => el.value);
@@ -968,7 +950,6 @@ function renderSchoolChoices() {
         ${s.gender ? `<span class="badge badge-pink">${s.gender}</span>` : ''}
         <span class="badge badge-sky">${s.area}</span>
         <div class="s-meta">${s.feature}</div>
-        <button type="button" class="btn secondary" style="margin-top:8px;padding:8px 12px" onclick="event.stopPropagation();addToCompare('${s.id}')">비교함에 담기</button>
       </div>
     </label>
   `).join('');
@@ -976,42 +957,17 @@ function renderSchoolChoices() {
   document.getElementById('customWrap').classList.add('hidden');
 }
 
-let compareSchools = [];
-function addToCompare(id) {
-  const school = SCHOOLS.find(s => s.id === id);
-  if (!school) return;
-  if (!compareSchools.some(s => s.id === id)) compareSchools.push(school);
-  renderCompareBox();
-}
-function renderCompareBox() {
-  const list = document.getElementById('compareList');
-  const actions = document.getElementById('compareActions');
-  if (!list || !actions) return;
-  if (!compareSchools.length) { list.textContent = '비교함에 담긴 학교가 아직 없어요.'; actions.innerHTML=''; return; }
-  list.innerHTML = compareSchools.map(s => `<div style="padding:10px;border-bottom:1px solid #eee">🏫 <b>${s.name}</b> · ${s.type} · ${s.area} <button type="button" class="btn secondary" style="padding:6px 10px;margin-left:8px" onclick="removeFromCompare('${s.id}')">삭제</button><button type="button" class="btn primary" style="padding:6px 10px;margin-left:4px" onclick="chooseComparedSchool('${s.id}')">이 학교로 최종 선택</button></div>`).join('');
-  actions.innerHTML = `<button type="button" class="btn secondary" onclick="clearCompare()">비교함 비우기</button>`;
-}
-function removeFromCompare(id) { compareSchools = compareSchools.filter(s => s.id !== id); renderCompareBox(); }
-function clearCompare() { compareSchools = []; renderCompareBox(); }
-function chooseComparedSchool(id) {
-  const school = SCHOOLS.find(s => s.id === id);
-  if (!school) { alert('선택한 학교 정보를 찾지 못했습니다.'); return; }
-  // 학교가 유형/지역 필터 밖에 있어도 최종 선택에서 해당 학교 객체를 직접 사용
-  userState.finalSchool = school;
-  showInfo(school);
-}
-
-function showInfo(schoolOverride = null) {
+function showInfo() {
   const checked = document.querySelector('input[name="chosen"]:checked');
-  if (!checked && !schoolOverride) {
+  if (!checked) {
     alert("마음에 드는 학교를 하나 선택해 주세요!");
     return;
   }
 
-  let schoolObj = schoolOverride || null;
-  const activeType = currentRecs[selectedRecIndex]?.type || (schoolObj ? schoolObj.type : "일반고");
+  let schoolObj;
+  const activeType = currentRecs[selectedRecIndex].type;
 
-  if (schoolObj) { /* comparison selection already resolved */ } else if (checked.value === '직접입력') {
+  if (checked.value === '직접입력') {
     const customName = document.getElementById('customSchool').value.trim();
     if (!customName) {
       alert("직접 입력할 학교명을 적어 주세요!");
