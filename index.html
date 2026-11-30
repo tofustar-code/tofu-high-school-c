@@ -4,9 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>두부쌤과 함께하는 고등학교 탐험대 (2027학년도)</title>
-<!-- 학생증 이미지 및 PDF 저장용 라이브러리 -->
+<!-- 학생증 이미지, PDF 및 QR코드 생성 라이브러리 -->
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <style>
 :root{
   --ink:#4b3f5c;
@@ -34,7 +35,7 @@ body{
 }
 button,input,select,textarea{font:inherit}
 button{cursor:pointer;border:0}
-.wrap{max-width:1000px;margin:auto;padding:26px 16px 68px}
+.wrap{max-width:1020px;margin:auto;padding:26px 16px 96px}
 
 @keyframes floatDubu {
   0%, 100% { transform: translateY(0px); }
@@ -139,8 +140,8 @@ h3{font-size:18px;margin:0 0 8px;letter-spacing:-.4px}
 .field label,.field .q{display:block;font-weight:800;margin-bottom:10px;font-size:15.5px}
 
 input[type=text],input[type=number],select{
-  width:100%;padding:13px 16px;
-  border:1.5px solid #e6def3;border-radius:16px;
+  width:100%;padding:12px 15px;
+  border:1.5px solid #e6def3;border-radius:15px;
   background:#ffffff;color:var(--ink);outline:none;transition:.2s;
 }
 input:focus,select:focus{border-color:var(--lav);box-shadow:0 0 0 4px rgba(165,148,249,0.16)}
@@ -168,7 +169,7 @@ input:focus,select:focus{border-color:var(--lav);box-shadow:0 0 0 4px rgba(165,1
 
 .btnrow,.result-actions{display:flex;gap:12px;justify-content:space-between;margin-top:28px;flex-wrap:wrap}
 .btn{
-  padding:14px 26px;border-radius:999px;font-weight:800;font-size:15px;
+  padding:13px 24px;border-radius:999px;font-weight:800;font-size:14.5px;
   transition:all .22s ease;display:inline-flex;align-items:center;justify-content:center;gap:6px;
 }
 .primary{
@@ -189,6 +190,12 @@ input:focus,select:focus{border-color:var(--lav);box-shadow:0 0 0 4px rgba(165,1
   box-shadow:0 8px 20px rgba(110,165,245,0.32);
 }
 .sky-btn:hover{transform:translateY(-2px);filter:brightness(1.04)}
+.mint-btn{
+  background:linear-gradient(120deg,#34d399 0%,#10b981 100%);
+  color:#ffffff;
+  box-shadow:0 8px 20px rgba(16,185,129,0.28);
+}
+.mint-btn:hover{transform:translateY(-2px);filter:brightness(1.04)}
 .hidden{display:none!important}
 
 .tip{
@@ -256,8 +263,9 @@ input:focus,select:focus{border-color:var(--lav);box-shadow:0 0 0 4px rgba(165,1
   box-shadow:0 4px 10px rgba(165,148,249,0.28);
 }
 
+/* 학교 목록 아이템 + 지도/비교 버튼 */
 .selectschool{
-  display:flex;align-items:flex-start;gap:12px;
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
   width:100%;text-align:left;
   border:1.5px solid #ebe4f5;background:#ffffff;
   border-radius:20px;padding:15px 18px;margin:9px 0;
@@ -269,8 +277,83 @@ input:focus,select:focus{border-color:var(--lav);box-shadow:0 0 0 4px rgba(165,1
   background:linear-gradient(120deg,#fff7fb,#f5f2ff);
   box-shadow:0 6px 18px rgba(165,148,249,0.16);
 }
+.selectschool-main{display:flex;align-items:flex-start;gap:12px;flex:1}
 .selectschool input{accent-color:#937ef2;margin-top:4px;flex:none}
 .selectschool .s-meta{font-size:13px;color:var(--muted);margin-top:5px;line-height:1.45}
+.school-item-actions{
+  display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex:none;
+}
+.compare-toggle-btn{
+  padding:6px 12px;border-radius:999px;font-size:12px;font-weight:800;
+  background:#f3f0ff;color:#624ea3;border:1px solid #dfd7fa;transition:.18s;white-space:nowrap;
+}
+.compare-toggle-btn:hover{background:#e7e0ff}
+.compare-toggle-btn.in-compare{
+  background:linear-gradient(120deg,#ff94b8,#9e8df5);color:#ffffff;border-color:transparent;
+}
+
+/* 지도 길찾기 버튼 */
+.map-links{
+  display:inline-flex;flex-wrap:wrap;gap:6px;margin-top:8px;
+}
+.map-btn{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:5px 11px;border-radius:999px;font-size:12px;font-weight:800;
+  text-decoration:none;transition:.18s;
+}
+.map-naver{background:#e8f9ee;color:#038c3e;border:1px solid #bcebd0}
+.map-naver:hover{background:#d4f4e0;transform:translateY(-1px)}
+.map-kakao{background:#fff8d6;color:#7a5c00;border:1px solid #f7e38d}
+.map-kakao:hover{background:#fff1b3;transform:translateY(-1px)}
+
+/* 플로팅 비교함 바 & 모달 */
+.compare-dock{
+  position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
+  width:min(940px, calc(100% - 24px));
+  background:rgba(49,39,71,0.95);
+  backdrop-filter:blur(12px);
+  color:#ffffff;
+  border-radius:22px;
+  padding:13px 20px;
+  box-shadow:0 14px 34px rgba(34,24,56,0.32);
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  z-index:900;
+}
+.compare-dock-info{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.compare-chip{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(255,255,255,0.16);
+  padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:700;
+}
+.compare-chip button{
+  background:none;color:#ffc4d6;font-weight:900;padding:0 2px;font-size:13px;
+}
+
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(28,22,42,0.58);
+  backdrop-filter:blur(4px);
+  display:flex;align-items:center;justify-content:center;
+  padding:16px;z-index:1000;
+}
+.modal-card{
+  background:#ffffff;border-radius:28px;width:100%;max-width:920px;
+  max-height:88vh;overflow-y:auto;padding:26px;
+  box-shadow:0 24px 60px rgba(20,14,38,0.3);
+}
+.compare-table-wrap{overflow-x:auto;margin-top:14px}
+.compare-table{
+  width:100%;border-collapse:collapse;font-size:13.5px;text-align:left;
+}
+.compare-table th,.compare-table td{
+  border:1px solid #ece5f7;padding:12px 14px;vertical-align:top;line-height:1.55;
+}
+.compare-table th{
+  background:#f7f4ff;color:#5a4882;font-weight:800;width:130px;white-space:nowrap;
+}
+.compare-table thead th{
+  background:linear-gradient(120deg,#fff0f6,#f1edff);
+  font-size:15px;color:#4b3f5c;text-align:center;
+}
 
 .infographic{
   border-radius:28px;overflow:hidden;
@@ -329,7 +412,7 @@ input:focus,select:focus{border-color:var(--lav);box-shadow:0 0 0 4px rgba(165,1
   margin-top:1px;
 }
 
-/* === 학생증 발급 섹션 스타일 === */
+/* === 고도화된 현실감 학생증 발급 섹션 === */
 .id-maker-section{
   margin-top:26px;
   background:linear-gradient(145deg,#ffffff 0%,#f7f5ff 100%);
@@ -343,7 +426,7 @@ input:focus,select:focus{border-color:var(--lav);box-shadow:0 0 0 4px rgba(165,1
   margin-bottom:18px;
 }
 .id-maker-grid{
-  display:grid;grid-template-columns:1fr 1.15fr;gap:24px;align-items:start;
+  display:grid;grid-template-columns:1fr 1.2fr;gap:24px;align-items:start;
 }
 .id-form-box{
   background:#ffffff;
@@ -351,77 +434,110 @@ input:focus,select:focus{border-color:var(--lav);box-shadow:0 0 0 4px rgba(165,1
   border-radius:20px;
   padding:18px;
 }
-.id-form-row{margin-bottom:14px}
-.id-form-row label{display:block;font-size:13.5px;font-weight:800;margin-bottom:6px;color:#584973}
+.id-form-row{margin-bottom:13px}
+.id-form-row label{display:block;font-size:13px;font-weight:800;margin-bottom:5px;color:#584973}
+.id-form-2col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .photo-upload-box{
-  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
-  padding:12px;border:1.5px dashed #cbbef7;border-radius:14px;background:#faf8ff;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:10px 12px;border:1.5px dashed #cbbef7;border-radius:14px;background:#faf8ff;
 }
-.photo-upload-box input[type=file]{font-size:13px;max-width:220px}
+.photo-upload-box input[type=file]{font-size:12.5px;max-width:210px}
 .mini-reset-btn{
-  padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;
+  padding:6px 11px;border-radius:999px;font-size:11.5px;font-weight:700;
   background:#efeafc;color:#624ea3;
 }
 .mini-reset-btn:hover{background:#e2d8fa}
 
-/* 실제 고등학교 학생증 디자인 (표준 신용카드 비율 85.6 x 54mm 기반 확대) */
+/* 실제 플라스틱 스마트 학생증 카드 디자인 */
 .id-preview-wrap{
   display:flex;flex-direction:column;align-items:center;
 }
 .student-id-card{
   width:100%;
-  max-width:440px;
-  aspect-ratio:1.586 / 1;
-  background:linear-gradient(135deg, #ffffff 0%, #f4f7fc 60%, #e9f0fb 100%);
-  border:1.5px solid #cfd9ea;
+  max-width:460px;
+  background:
+    radial-gradient(circle at 92% 18%, rgba(59,130,246,0.09) 0%, transparent 45%),
+    radial-gradient(circle at 10% 88%, rgba(16,185,129,0.07) 0%, transparent 45%),
+    linear-gradient(145deg, #ffffff 0%, #f8fafd 55%, #eef3fa 100%);
+  border:1.5px solid #c5d1e3;
   border-radius:18px;
-  box-shadow:0 14px 30px rgba(30,52,92,0.16);
+  box-shadow:
+    0 18px 36px rgba(15,23,42,0.16),
+    inset 0 1px 0 rgba(255,255,255,0.95);
   overflow:hidden;
   display:flex;
   flex-direction:column;
   justify-content:space-between;
   position:relative;
-  color:#1e293b;
+  color:#0f172a;
   font-family:"Pretendard","Noto Sans KR",sans-serif;
 }
+/* 미세 보안 물결 패턴 */
+.student-id-card::before{
+  content:"";
+  position:absolute;inset:0;
+  background-image:repeating-linear-gradient(
+    -30deg,
+    rgba(29,59,114,0.025) 0px,
+    rgba(29,59,114,0.025) 1px,
+    transparent 1px,
+    transparent 9px
+  );
+  pointer-events:none;
+}
 .sid-top-band{
-  background:linear-gradient(90deg, #1d3b72 0%, #2b549e 100%);
+  background:linear-gradient(95deg, #132c5c 0%, #1e4287 55%, #2756ad 100%);
   color:#ffffff;
   padding:11px 18px;
   display:flex;
   align-items:center;
   justify-content:space-between;
+  border-bottom:2.5px solid #d4af37;
+  position:relative;
+  z-index:1;
+}
+.sid-top-left{display:flex;align-items:center;gap:8px}
+.sid-emblem{
+  width:24px;height:24px;border-radius:999px;
+  background:rgba(255,255,255,0.16);
+  border:1.2px solid rgba(255,255,255,0.55);
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;
 }
 .sid-title{
   font-size:17px;
   font-weight:900;
-  letter-spacing:4px;
+  letter-spacing:5px;
 }
 .sid-eng{
-  font-size:10px;
+  font-size:9.5px;
   font-weight:700;
-  letter-spacing:1.2px;
-  opacity:0.88;
+  letter-spacing:1.4px;
+  color:#dbeafe;
 }
+
 .sid-body{
   display:flex;
-  align-items:center;
-  gap:16px;
-  padding:12px 18px 8px;
-  flex:1;
+  align-items:stretch;
+  gap:15px;
+  padding:14px 18px 10px;
+  position:relative;
+  z-index:1;
+}
+.sid-left-col{
+  display:flex;flex-direction:column;align-items:center;gap:7px;flex:none;
 }
 .sid-photo-frame{
-  width:92px;
-  height:118px;
-  border-radius:10px;
-  border:1.5px solid #cbd5e1;
+  width:94px;
+  height:122px;
+  border-radius:8px;
+  border:1.5px solid #94a3b8;
   background:#ffffff;
   overflow:hidden;
-  flex:none;
   display:flex;
   align-items:center;
   justify-content:center;
-  box-shadow:0 3px 8px rgba(15,23,42,0.08);
+  box-shadow:0 3px 10px rgba(15,23,42,0.1);
 }
 .sid-photo-frame img{
   width:100%;
@@ -429,42 +545,100 @@ input:focus,select:focus{border-color:var(--lav);box-shadow:0 0 0 4px rgba(165,1
   object-fit:cover;
   object-position:center top;
 }
+/* IC 스마트 칩 */
+.sid-chip-row{
+  display:flex;align-items:center;justify-content:space-between;width:94px;
+}
+.ic-chip{
+  width:34px;height:24px;border-radius:5px;
+  background:linear-gradient(135deg, #f3e09c 0%, #d9b54a 50%, #f5e6ad 100%);
+  border:1px solid #b5922b;
+  position:relative;
+  box-shadow:inset 0 0 2px rgba(255,255,255,0.8);
+}
+.ic-chip::after{
+  content:"";position:absolute;inset:4px;
+  border:1px solid rgba(120,88,16,0.45);border-radius:2px;
+}
+.holo-seal{
+  width:24px;height:24px;border-radius:999px;
+  background:conic-gradient(from 45deg, #bae6fd, #ddd6fe, #fbcfe8, #bbf7d0, #bae6fd);
+  border:1px solid rgba(148,163,184,0.6);
+  display:flex;align-items:center;justify-content:center;
+  font-size:8px;font-weight:900;color:#334155;
+}
+
 .sid-info-table{
   flex:1;
   display:flex;
   flex-direction:column;
-  gap:7px;
+  justify-content:space-between;
+  gap:6px;
 }
 .sid-row{
   display:flex;
   align-items:baseline;
-  border-bottom:1px solid #e2e8f0;
+  border-bottom:1px solid #dde5f0;
   padding-bottom:4px;
 }
 .sid-label{
-  width:76px;
-  font-size:11.5px;
+  width:72px;
+  font-size:11px;
   font-weight:700;
-  color:#64748b;
+  color:#475569;
   flex:none;
 }
 .sid-val{
-  font-size:14px;
+  font-size:13.5px;
   font-weight:800;
   color:#0f172a;
   word-break:keep-all;
 }
 .sid-val.name-highlight{
-  font-size:16.5px;
-  letter-spacing:2px;
+  font-size:17px;
+  letter-spacing:2.5px;
+  color:#09152b;
 }
+
+/* 진로 다짐 배너 */
+.sid-motto-strip{
+  margin:0 18px 8px;
+  padding:6px 12px;
+  background:rgba(29,59,114,0.06);
+  border-left:3px solid #1e4287;
+  border-radius:6px;
+  font-size:11.5px;
+  font-weight:700;
+  color:#1e3a6e;
+  position:relative;
+  z-index:1;
+}
+
 .sid-footer{
-  padding:6px 18px 11px;
+  padding:8px 18px 11px;
   display:flex;
   align-items:center;
   justify-content:space-between;
-  border-top:1px dashed #cbd5e1;
-  background:rgba(255,255,255,0.65);
+  gap:10px;
+  border-top:1px solid #d5dfec;
+  background:rgba(255,255,255,0.82);
+  position:relative;
+  z-index:1;
+}
+.sid-codes{
+  display:flex;align-items:center;gap:10px;
+}
+.sid-qr-box{
+  width:42px;height:42px;
+  padding:2px;
+  background:#ffffff;
+  border:1px solid #cbd5e1;
+  border-radius:5px;
+  display:flex;align-items:center;justify-content:center;
+  flex:none;
+}
+.sid-qr-box img, .sid-qr-box canvas{
+  width:100%!important;height:100%!important;
 }
 .sid-barcode{
   display:flex;
@@ -472,39 +646,46 @@ input:focus,select:focus{border-color:var(--lav);box-shadow:0 0 0 4px rgba(165,1
   gap:2px;
 }
 .sid-bars{
-  height:18px;
-  width:128px;
+  height:20px;
+  width:112px;
   background:repeating-linear-gradient(
     90deg,
-    #1e293b 0px, #1e293b 2px,
+    #0f172a 0px, #0f172a 2px,
     transparent 2px, transparent 4px,
-    #1e293b 4px, #1e293b 5px,
+    #0f172a 4px, #0f172a 5px,
     transparent 5px, transparent 8px,
-    #1e293b 8px, #1e293b 11px,
+    #0f172a 8px, #0f172a 11px,
     transparent 11px, transparent 13px
   );
-  opacity:0.85;
+  opacity:0.88;
 }
 .sid-serial{
-  font-size:9.5px;
+  font-size:9px;
   font-family:monospace;
   color:#475569;
-  letter-spacing:1px;
+  letter-spacing:0.8px;
 }
 .sid-school-sign{
   display:flex;
   align-items:center;
   gap:6px;
+  text-align:right;
+}
+.sid-school-meta{
+  display:flex;flex-direction:column;align-items:flex-end;
+}
+.sid-issue-date{
+  font-size:9px;color:#64748b;font-weight:600;margin-bottom:1px;
 }
 .sid-school-name{
   font-size:14.5px;
   font-weight:900;
-  color:#1d3b72;
+  color:#132c5c;
   letter-spacing:-0.4px;
 }
 .sid-stamp{
-  width:28px;
-  height:28px;
+  width:30px;
+  height:30px;
   border:1.8px solid #dc2626;
   border-radius:4px;
   color:#dc2626;
@@ -515,16 +696,26 @@ input:focus,select:focus{border-color:var(--lav);box-shadow:0 0 0 4px rgba(165,1
   align-items:center;
   justify-content:center;
   text-align:center;
-  transform:rotate(-4deg);
-  background:rgba(220,38,38,0.04);
+  transform:rotate(-3deg);
+  background:rgba(220,38,38,0.05);
+  flex:none;
 }
+
 .id-download-btns{
-  display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap;width:100%;
+  display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap;width:100%;
+}
+.share-toolbar{
+  margin-top:18px;
+  padding:16px;
+  border-radius:18px;
+  background:#f8f6ff;
+  border:1.5px solid #e7e0fa;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
 }
 
 .footer{font-size:12px;color:#938aa6;text-align:center;line-height:1.7;margin-top:28px}
 
-@media(max-width:820px){
+@media(max-width:860px){
   .id-maker-grid{grid-template-columns:1fr}
 }
 @media(max-width:720px){
@@ -532,8 +723,10 @@ input:focus,select:focus{border-color:var(--lav);box-shadow:0 0 0 4px rgba(165,1
   .dubu-hero-img{width:104px;height:104px}
   .step-guide,.infohead{flex-direction:column;align-items:flex-start}
   .cards,.infogrid,.stat-strip{grid-template-columns:1fr}
-  .sid-photo-frame{width:78px;height:102px}
-  .sid-title{font-size:15px}
+  .selectschool{flex-direction:column}
+  .school-item-actions{flex-direction:row;width:100%;justify-content:flex-end}
+  .sid-photo-frame{width:80px;height:104px}
+  .sid-chip-row{width:80px}
 }
 </style>
 </head>
@@ -719,7 +912,9 @@ input:focus,select:focus{border-color:var(--lav);box-shadow:0 0 0 4px rgba(165,1
     </div>
   </div>
 
-  <div class="tip">추천 1, 2, 3 카드를 클릭해 보세요! 선택한 유형에 따라 아래의 <b>마음에 드는 학교 선택지</b>가 달라집니다.</div>
+  <div class="tip">
+    추천 1, 2, 3 카드를 클릭해 유형별 학교를 살펴보고, <b>네이버 지도/카카오맵</b>으로 통학 시간을 확인하거나 <b>비교함(최대 3개)</b>에 담아 나란히 비교해 보세요!
+  </div>
   <div class="cards" id="recommendations"></div>
 
   <div class="field">
@@ -738,27 +933,29 @@ input:focus,select:focus{border-color:var(--lav);box-shadow:0 0 0 4px rgba(165,1
     <div id="schoolChoices"></div>
 
     <label class="selectschool">
-      <input type="radio" name="chosen" value="직접입력">
-      <div>
-        <strong>다른 지역 또는 목록에 없는 학교 직접 입력</strong>
-        <div class="s-meta">원하는 학교가 목록에 없다면 직접 이름을 적어 탐색 카드를 만들어 보세요.</div>
+      <div class="selectschool-main">
+        <input type="radio" name="chosen" value="직접입력">
+        <div>
+          <strong>다른 지역 또는 목록에 없는 학교 직접 입력</strong>
+          <div class="s-meta">원하는 학교가 목록에 없다면 직접 이름을 적어 탐색 카드와 학생증을 만들어 보세요.</div>
+        </div>
       </div>
     </label>
     <div id="customWrap" class="hidden" style="margin-top:10px">
-      <input id="customSchool" type="text" placeholder="학교명과 지역을 입력해 주세요 (예: 서울예술고등학교 / 서울)">
+      <input id="customSchool" type="text" placeholder="학교명을 입력해 주세요 (예: 서울예술고등학교)">
     </div>
   </div>
 
   <div class="btnrow">
     <button class="btn secondary" onclick="next(2)">← 답변 수정</button>
-    <button class="btn primary" onclick="showInfo()">선택한 학교 정보 보기 →</button>
+    <button class="btn primary" onclick="showInfo()">선택한 학교 정보 & 학생증 보기 →</button>
   </div>
 </section>
 
 <!-- STEP 4 -->
 <section class="panel hidden" id="step4">
   <h2>🏫 나의 고등학교 선택 카드</h2>
-  <p class="sub">내가 선택한 학교의 핵심 정보와 중학교 준비 방법을 한눈에 살펴봐요.</p>
+  <p class="sub">내가 선택한 학교의 핵심 정보와 통학 경로, 중학교 준비 방법을 한눈에 살펴봐요.</p>
   <div class="infographic" id="schoolInfo"></div>
 
   <div class="note" style="margin-top:16px">
@@ -772,12 +969,12 @@ input:focus,select:focus{border-color:var(--lav);box-shadow:0 0 0 4px rgba(165,1
       <div>
         <span class="badge badge-pink">🪪 진로 동기부여 기념 발급</span>
         <h3 style="margin:6px 0 4px;font-size:20px">미래의 나! 고등학교 학생증 발급하기</h3>
-        <p class="sub" style="margin:0">학교명, 입학예정연도, 얼굴 사진을 입력하면 나만의 예비 학생증을 이미지 또는 PDF로 간직할 수 있어요.</p>
+        <p class="sub" style="margin:0">학교명, 입학예정연도, 얼굴 사진, 진로 다짐을 입력해 나만의 스마트 학생증을 발급받으세요.</p>
       </div>
-      <button type="button" class="btn primary" id="toggleIdBtn" onclick="toggleIdMaker()">학생증 만들기 열기 ✨</button>
+      <button type="button" class="btn primary" id="toggleIdBtn" onclick="toggleIdMaker()">학생증 만들기 접기 ▲</button>
     </div>
 
-    <div id="idMakerWorkspace" class="hidden">
+    <div id="idMakerWorkspace">
       <div class="id-maker-grid">
         <!-- 입력 폼 -->
         <div class="id-form-box">
@@ -785,13 +982,19 @@ input:focus,select:focus{border-color:var(--lav);box-shadow:0 0 0 4px rgba(165,1
             <label for="idSchoolInput">학교명</label>
             <input type="text" id="idSchoolInput" placeholder="예: 천안고등학교" oninput="updateStudentCard()">
           </div>
-          <div class="id-form-row">
-            <label for="idStudentName">성명 (학생 이름)</label>
-            <input type="text" id="idStudentName" maxlength="12" placeholder="예: 서여진" oninput="updateStudentCard()">
+          <div class="id-form-2col">
+            <div class="id-form-row">
+              <label for="idStudentName">성명 (학생 이름)</label>
+              <input type="text" id="idStudentName" maxlength="12" placeholder="예: 서여진" oninput="updateStudentCard()">
+            </div>
+            <div class="id-form-row">
+              <label for="idAdmissionYear">입학예정연도</label>
+              <input type="number" id="idAdmissionYear" min="2025" max="2035" value="2027" oninput="updateStudentCard()">
+            </div>
           </div>
           <div class="id-form-row">
-            <label for="idAdmissionYear">입학예정연도</label>
-            <input type="number" id="idAdmissionYear" min="2025" max="2035" value="2027" oninput="updateStudentCard()">
+            <label for="idMottoInput">나만의 진로 다짐 한 줄 (학생증 하단 각인)</label>
+            <input type="text" id="idMottoInput" maxlength="36" placeholder="예: 2027년 천안고 신입생으로 멋지게 입학하자!" oninput="updateStudentCard()">
           </div>
           <div class="id-form-row" style="margin-bottom:0">
             <label for="idPhotoUpload">본인 얼굴 사진 업로드 (미업로드 시 기본 캐릭터 적용)</label>
@@ -802,18 +1005,28 @@ input:focus,select:focus{border-color:var(--lav);box-shadow:0 0 0 4px rgba(165,1
           </div>
         </div>
 
-        <!-- 학생증 실시간 미리보기 -->
+        <!-- 현실감 있는 스마트 학생증 미리보기 -->
         <div class="id-preview-wrap">
           <div class="student-id-card" id="studentIdCard">
             <div class="sid-top-band">
-              <span class="sid-title">학 생 증</span>
-              <span class="sid-eng">STUDENT IDENTIFICATION CARD</span>
+              <div class="sid-top-left">
+                <div class="sid-emblem">🎓</div>
+                <span class="sid-title">학 생 증</span>
+              </div>
+              <span class="sid-eng">STUDENT ID CARD</span>
             </div>
 
             <div class="sid-body">
-              <div class="sid-photo-frame">
-                <img id="sidPhotoImg" src="서여진.png" alt="학생증 증명사진" crossorigin="anonymous">
+              <div class="sid-left-col">
+                <div class="sid-photo-frame">
+                  <img id="sidPhotoImg" src="서여진.png" alt="학생증 증명사진" crossorigin="anonymous">
+                </div>
+                <div class="sid-chip-row">
+                  <div class="ic-chip" title="IC 스마트 학생증 칩"></div>
+                  <div class="holo-seal" title="정품 홀로그램">2027</div>
+                </div>
               </div>
+
               <div class="sid-info-table">
                 <div class="sid-row">
                   <span class="sid-label">성 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 명</span>
@@ -821,7 +1034,7 @@ input:focus,select:focus{border-color:var(--lav);box-shadow:0 0 0 4px rgba(165,1
                 </div>
                 <div class="sid-row">
                   <span class="sid-label">입학예정</span>
-                  <span class="sid-val" id="sidCardYear">2027학년도 신입생</span>
+                  <span class="sid-val" id="sidCardYear">2027학년도</span>
                 </div>
                 <div class="sid-row">
                   <span class="sid-label">학 교 유 형</span>
@@ -834,13 +1047,23 @@ input:focus,select:focus{border-color:var(--lav);box-shadow:0 0 0 4px rgba(165,1
               </div>
             </div>
 
+            <div class="sid-motto-strip" id="sidCardMotto">
+              ✨ 2027년 천안고등학교 신입생으로 멋지게 입학하자!
+            </div>
+
             <div class="sid-footer">
-              <div class="sid-barcode">
-                <div class="sid-bars"></div>
-                <span class="sid-serial" id="sidCardSerial">ID 2027-CN-001</span>
+              <div class="sid-codes">
+                <div class="sid-qr-box" id="sidQrCode" title="학생증 진로 카드 QR코드"></div>
+                <div class="sid-barcode">
+                  <div class="sid-bars"></div>
+                  <span class="sid-serial" id="sidCardSerial">NO. 2027-HS-0101</span>
+                </div>
               </div>
               <div class="sid-school-sign">
-                <span class="sid-school-name" id="sidCardSchool">천안고등학교</span>
+                <div class="sid-school-meta">
+                  <span class="sid-issue-date" id="sidIssueDate">2027. 03. 02. 발급예정</span>
+                  <span class="sid-school-name" id="sidCardSchool">천안고등학교</span>
+                </div>
                 <div class="sid-stamp">학교<br>장인</div>
               </div>
             </div>
@@ -849,8 +1072,18 @@ input:focus,select:focus{border-color:var(--lav);box-shadow:0 0 0 4px rgba(165,1
           <div class="id-download-btns">
             <button type="button" class="btn primary" onclick="downloadStudentIdImage()">🖼️ 이미지(PNG) 저장</button>
             <button type="button" class="btn sky-btn" onclick="downloadStudentIdPdf()">📄 PDF 파일 저장</button>
+            <button type="button" class="btn mint-btn" onclick="copyStudentIdCardImage()">📋 학생증 이미지 복사</button>
           </div>
         </div>
+      </div>
+
+      <!-- 카카오톡 / 패들렛 원클릭 결과 요약 공유 바 -->
+      <div class="share-toolbar">
+        <div>
+          <strong style="font-size:14.5px;color:#513f78">📢 카카오톡 · 패들렛 진로 수업 공유하기</strong>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:2px">나의 탐험 결과 요약과 진로 다짐 문구를 클립보드에 한 번에 복사할 수 있어요.</div>
+        </div>
+        <button type="button" class="btn secondary" id="copySummaryBtn" onclick="copyExplorationSummary()">✨ 결과 요약 텍스트 원클릭 복사</button>
       </div>
     </div>
   </div>
@@ -865,6 +1098,33 @@ input:focus,select:focus{border-color:var(--lav);box-shadow:0 0 0 4px rgba(165,1
   두부쌤과 함께하는 고등학교 탐험대 · 2027학년도 충남 고등학교 입학전형 현황(2026.3.1. 기준) 반영<br>
   본 페이지는 진로 탐색을 돕는 참고 자료이며 합격 가능성이나 공식 진학 상담 결과를 보장하지 않습니다.
 </div>
+</div>
+
+<!-- 하단 플로팅 비교함 독(Dock) -->
+<div class="compare-dock hidden" id="compareDock">
+  <div class="compare-dock-info">
+    <span style="font-weight:800;font-size:14px">⚖️ 학교 비교함 (<span id="compareCount">0</span>/3)</span>
+    <div id="compareChips" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+  </div>
+  <div style="display:flex;gap:8px">
+    <button type="button" class="btn secondary" style="padding:8px 14px;font-size:12.5px" onclick="clearCompare()">비우기</button>
+    <button type="button" class="btn primary" style="padding:8px 18px;font-size:13px" onclick="openCompareModal()">한눈에 비교하기 →</button>
+  </div>
+</div>
+
+<!-- 최대 3개 학교 비교 모달 -->
+<div class="modal-backdrop hidden" id="compareModal" onclick="if(event.target===this) closeCompareModal()">
+  <div class="modal-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+      <div>
+        <span class="badge badge-pink">⚖️ 맞춤형 진학 비교표</span>
+        <h2 style="margin:6px 0 4px;font-size:22px">관심 고등학교 한눈에 비교하기</h2>
+        <p class="sub" style="margin:0">전형 시기(전기/후기), 교육과정, 진로 방향 및 통학 경로를 나란히 비교해 보세요.</p>
+      </div>
+      <button type="button" class="btn secondary" style="padding:8px 16px" onclick="closeCompareModal()">닫기 ✕</button>
+    </div>
+    <div class="compare-table-wrap" id="compareTableWrap"></div>
+  </div>
 </div>
 
 <script>
@@ -969,39 +1229,39 @@ const SCHOOLS = [
   { id:"gen_kr_c2", name:"예술·체육중점 일반고등학교(전국)", type:"일반고", gender:"남녀공학", region:"전국", area:"전국 주요 지역", feature:"일반고 교육과정을 유지하면서 미술·음악·체육 실기를 체계적으로 지원", curriculum:"전공 실기 심화 과목 및 포트폴리오·입시 지도", stats:{study:75,practice:90,activity:85} },
 
   // === 특성화고 ===
-  { id:"voc_ca_1", name:"천안공업고등학교", type:"특성화고", region:"천안", area:"충남 천안시", feature:"기계·전기·전자·건축·토목 등 공학 실무 중심의 대표 특성화고", curriculum:"전공 실습, 국가기술자격증 취득, 산학일체형 도제학교 운영" },
-  { id:"voc_ca_2", name:"천안상업고등학교", type:"특성화고", region:"천안", area:"충남 천안시", feature:"경영·회계·금융·소프트웨어·마케팅 분야 실무 인재 양성", curriculum:"비즈니스 실무, IT·콘텐츠 제작, 금융·공기업 취업 대비반" },
+  { id:"voc_ca_1", name:"천안공업고등학교", type:"특성화고", gender:"남녀공학", region:"천안", area:"충남 천안시", feature:"기계·전기·전자·건축·토목 등 공학 실무 중심의 대표 특성화고", curriculum:"전공 실습, 국가기술자격증 취득, 산학일체형 도제학교 운영" },
+  { id:"voc_ca_2", name:"천안상업고등학교", type:"특성화고", gender:"남녀공학", region:"천안", area:"충남 천안시", feature:"경영·회계·금융·소프트웨어·마케팅 분야 실무 인재 양성", curriculum:"비즈니스 실무, IT·콘텐츠 제작, 금융·공기업 취업 대비반" },
   { id:"voc_ca_3", name:"천안여자상업고등학교", type:"특성화고", gender:"여학교", region:"천안", area:"충남 천안시", feature:"회계·금융·사무행정·디자인·IT 분야에 특화된 천안 대표 여자 특성화고", curriculum:"금융·공기업·대기업 취업 맞춤형 실무, 자격증 및 진학 대비" },
-  { id:"voc_ca_4", name:"천안제일고등학교", type:"특성화고", region:"천안", area:"충남 천안시", feature:"농생명·반려동물·스마트팜·식품 분야 특화 특성화고", curriculum:"동물자원·반려동물 케어, 스마트 원예, 식품가공 실습" },
-  { id:"voc_ca_5", name:"병천고등학교", type:"특성화고", region:"천안", area:"충남 천안시", feature:"조리·미용 분야에 특화된 실무 중심 특성화고", curriculum:"한식·양식·제과제빵 조리 실습, 헤어·메이크업·피부미용" },
-  { id:"voc_ca_6", name:"충남관광보건고등학교", type:"특성화고", region:"천안", area:"충남 천안시", feature:"관광·외식·보건간호 분야 실무 인재를 양성하는 특성화고", curriculum:"보건간호 실습, 호텔·관광 서비스 및 외식조리 전문 교육" },
-  { id:"voc_cn_1", name:"공주생명과학고등학교", type:"특성화고", region:"충남", area:"충남 공주시", feature:"농업·생명과학·식품·조경 분야 특화 특성화고", curriculum:"스마트농업, 식품가공, 산림·조경, 농산업 기계 실습" },
-  { id:"voc_cn_2", name:"국방항공고등학교", type:"특성화고", region:"충남", area:"충남 논산시", feature:"국방·항공 정비 및 부사관·항공기술 인재 양성 특성화고", curriculum:"항공정비, 드론·국방기술 실무 및 부사관 진로 과정" },
-  { id:"voc_cn_3", name:"한국국제비즈니스고등학교", type:"특성화고", region:"충남", area:"충남 논산시", feature:"글로벌 비즈니스·무역·회계·IT 융합 실무 특성화고", curriculum:"국제통상, 외국어 비즈니스, 회계·마케팅 및 디지털 실무" },
-  { id:"voc_cn_4", name:"충남드론항공고등학교", type:"특성화고", region:"충남", area:"충남 홍성군", feature:"드론·항공 정비 및 항공전자 분야 특화 특성화고", curriculum:"드론 조종·정비 국가자격증, 항공기계 및 미래 모빌리티 실습" },
-  { id:"voc_cn_5", name:"한국K-POP고등학교", type:"특성화고", region:"충남", area:"충남 홍성군", feature:"보컬·댄스·미디·공연예술 등 K-POP 실용음악 특화 특성화고", curriculum:"전공 실기 집중 수업, 음원 제작, 무대 공연 프로젝트" },
-  { id:"voc_cn_6", name:"한국미래문화고등학교", type:"특성화고", region:"충남", area:"충남 서천군", feature:"미래 문화·콘텐츠·생활 서비스 분야 특화 특성화고", curriculum:"콘텐츠 제작, 조리·베이커리 및 문화 서비스 실무 실습" },
-  { id:"voc_kr_1", name:"한국애니메이션고등학교", type:"특성화고", region:"전국", area:"경기 하남시", feature:"만화창작·애니메이션·영상연출·컴퓨터게임제작 특화", curriculum:"창작 실기 중심 프로젝트 및 포트폴리오 제작", admission:"내신 성적 + 전공 실기고사(전국 단위 모집)" },
-  { id:"voc_kr_2", name:"한국조리과학고등학교", type:"특성화고", region:"전국", area:"경기 시흥시", feature:"국내 대표 조리·외식 분야 특화 특성화고", curriculum:"전문 조리 실습, 외식경영, 글로벌 셰프 양성 과정" },
+  { id:"voc_ca_4", name:"천안제일고등학교", type:"특성화고", gender:"남녀공학", region:"천안", area:"충남 천안시", feature:"농생명·반려동물·스마트팜·식품 분야 특화 특성화고", curriculum:"동물자원·반려동물 케어, 스마트 원예, 식품가공 실습" },
+  { id:"voc_ca_5", name:"병천고등학교", type:"특성화고", gender:"남녀공학", region:"천안", area:"충남 천안시", feature:"조리·미용 분야에 특화된 실무 중심 특성화고", curriculum:"한식·양식·제과제빵 조리 실습, 헤어·메이크업·피부미용" },
+  { id:"voc_ca_6", name:"충남관광보건고등학교", type:"특성화고", gender:"남녀공학", region:"천안", area:"충남 천안시", feature:"관광·외식·보건간호 분야 실무 인재를 양성하는 특성화고", curriculum:"보건간호 실습, 호텔·관광 서비스 및 외식조리 전문 교육" },
+  { id:"voc_cn_1", name:"공주생명과학고등학교", type:"특성화고", gender:"남녀공학", region:"충남", area:"충남 공주시", feature:"농업·생명과학·식품·조경 분야 특화 특성화고", curriculum:"스마트농업, 식품가공, 산림·조경, 농산업 기계 실습" },
+  { id:"voc_cn_2", name:"국방항공고등학교", type:"특성화고", gender:"남녀공학", region:"충남", area:"충남 논산시", feature:"국방·항공 정비 및 부사관·항공기술 인재 양성 특성화고", curriculum:"항공정비, 드론·국방기술 실무 및 부사관 진로 과정" },
+  { id:"voc_cn_3", name:"한국국제비즈니스고등학교", type:"특성화고", gender:"남녀공학", region:"충남", area:"충남 논산시", feature:"글로벌 비즈니스·무역·회계·IT 융합 실무 특성화고", curriculum:"국제통상, 외국어 비즈니스, 회계·마케팅 및 디지털 실무" },
+  { id:"voc_cn_4", name:"충남드론항공고등학교", type:"특성화고", gender:"남녀공학", region:"충남", area:"충남 홍성군", feature:"드론·항공 정비 및 항공전자 분야 특화 특성화고", curriculum:"드론 조종·정비 국가자격증, 항공기계 및 미래 모빌리티 실습" },
+  { id:"voc_cn_5", name:"한국K-POP고등학교", type:"특성화고", gender:"남녀공학", region:"충남", area:"충남 홍성군", feature:"보컬·댄스·미디·공연예술 등 K-POP 실용음악 특화 특성화고", curriculum:"전공 실기 집중 수업, 음원 제작, 무대 공연 프로젝트" },
+  { id:"voc_cn_6", name:"한국미래문화고등학교", type:"특성화고", gender:"남녀공학", region:"충남", area:"충남 서천군", feature:"미래 문화·콘텐츠·생활 서비스 분야 특화 특성화고", curriculum:"콘텐츠 제작, 조리·베이커리 및 문화 서비스 실무 실습" },
+  { id:"voc_kr_1", name:"한국애니메이션고등학교", type:"특성화고", gender:"남녀공학", region:"전국", area:"경기 하남시", feature:"만화창작·애니메이션·영상연출·컴퓨터게임제작 특화", curriculum:"창작 실기 중심 프로젝트 및 포트폴리오 제작", admission:"전기학교 · 내신 성적 + 전공 실기고사(전국 단위 모집)" },
+  { id:"voc_kr_2", name:"한국조리과학고등학교", type:"특성화고", gender:"남녀공학", region:"전국", area:"경기 시흥시", feature:"국내 대표 조리·외식 분야 특화 특성화고", curriculum:"전문 조리 실습, 외식경영, 글로벌 셰프 양성 과정" },
 
   // === 마이스터고 ===
-  { id:"mei_cn_1", name:"아산스마트팩토리마이스터고등학교", type:"마이스터고", region:"충남", area:"충남 아산시", feature:"천안 인접 · 스마트팩토리·로봇·자동화·IoT 분야 첨단 마이스터고", curriculum:"스마트 제조 설비, 로봇 제어, 산업용 SW 및 대기업 산학협력" },
-  { id:"mei_cn_2", name:"공주마이스터고등학교", type:"마이스터고", region:"충남", area:"충남 공주시", feature:"전기·전자·자동화 분야 영 마이스터 양성(전국 최상위 취업률)", curriculum:"SMT·전기제어·전자회로 집중 실습 및 기업 맞춤형 교육" },
-  { id:"mei_cn_3", name:"충남반도체마이스터고등학교", type:"마이스터고", region:"충남", area:"충남 예산군", feature:"반도체 장비·제조 분야 특화 마이스터고", curriculum:"반도체 공정·장비 유지보수, 클린룸 실습 및 산학 프로젝트" },
-  { id:"mei_cn_4", name:"연무마이스터고등학교", type:"마이스터고", region:"충남", area:"충남 논산시", feature:"자동차 부품·정밀기계 분야 특화 마이스터고", curriculum:"정밀가공, 금형, 자동차 부품 제조 및 스마트팩토리 실습" },
-  { id:"mei_cn_5", name:"합덕제철고등학교", type:"마이스터고", region:"충남", area:"충남 당진시", feature:"철강·기계·전기 분야 특화 마이스터고", curriculum:"철강 공정, 산업 설비, 자동화 제어 실무 교육" },
-  { id:"mei_cn_6", name:"한국식품마이스터고등학교", type:"마이스터고", region:"충남", area:"충남 부여군", feature:"국내 유일 식품 제조·품질관리 분야 특화 마이스터고", curriculum:"식품가공·품질분석·위생관리 실습 및 식품 대기업 산학협력" },
-  { id:"mei_kr_1", name:"대덕소프트웨어마이스터고등학교", type:"마이스터고", region:"전국", area:"대전 유성구", feature:"소프트웨어·AI·임베디드 개발 분야 대표 마이스터고", curriculum:"코딩·프로젝트 중심 개발 교육, 해커톤 및 IT 기업 산학협력" },
-  { id:"mei_kr_2", name:"미림마이스터고등학교", type:"마이스터고", region:"전국", area:"서울 관악구", feature:"뉴미디어 소프트웨어·웹솔루션·디자인 융합 마이스터고", curriculum:"SW 개발과 UI/UX 디자인을 결합한 실무 프로젝트" },
+  { id:"mei_cn_1", name:"아산스마트팩토리마이스터고등학교", type:"마이스터고", gender:"남녀공학", region:"충남", area:"충남 아산시", feature:"천안 인접 · 스마트팩토리·로봇·자동화·IoT 분야 첨단 마이스터고", curriculum:"스마트 제조 설비, 로봇 제어, 산업용 SW 및 대기업 산학협력" },
+  { id:"mei_cn_2", name:"공주마이스터고등학교", type:"마이스터고", gender:"남녀공학", region:"충남", area:"충남 공주시", feature:"전기·전자·자동화 분야 영 마이스터 양성(전국 최상위 취업률)", curriculum:"SMT·전기제어·전자회로 집중 실습 및 기업 맞춤형 교육" },
+  { id:"mei_cn_3", name:"충남반도체마이스터고등학교", type:"마이스터고", gender:"남녀공학", region:"충남", area:"충남 예산군", feature:"반도체 장비·제조 분야 특화 마이스터고", curriculum:"반도체 공정·장비 유지보수, 클린룸 실습 및 산학 프로젝트" },
+  { id:"mei_cn_4", name:"연무마이스터고등학교", type:"마이스터고", gender:"남녀공학", region:"충남", area:"충남 논산시", feature:"자동차 부품·정밀기계 분야 특화 마이스터고", curriculum:"정밀가공, 금형, 자동차 부품 제조 및 스마트팩토리 실습" },
+  { id:"mei_cn_5", name:"합덕제철고등학교", type:"마이스터고", gender:"남녀공학", region:"충남", area:"충남 당진시", feature:"철강·기계·전기 분야 특화 마이스터고", curriculum:"철강 공정, 산업 설비, 자동화 제어 실무 교육" },
+  { id:"mei_cn_6", name:"한국식품마이스터고등학교", type:"마이스터고", gender:"남녀공학", region:"충남", area:"충남 부여군", feature:"국내 유일 식품 제조·품질관리 분야 특화 마이스터고", curriculum:"식품가공·품질분석·위생관리 실습 및 식품 대기업 산학협력" },
+  { id:"mei_kr_1", name:"대덕소프트웨어마이스터고등학교", type:"마이스터고", gender:"남녀공학", region:"전국", area:"대전 유성구", feature:"소프트웨어·AI·임베디드 개발 분야 대표 마이스터고", curriculum:"코딩·프로젝트 중심 개발 교육, 해커톤 및 IT 기업 산학협력" },
+  { id:"mei_kr_2", name:"미림마이스터고등학교", type:"마이스터고", gender:"남녀공학", region:"전국", area:"서울 관악구", feature:"뉴미디어 소프트웨어·웹솔루션·디자인 융합 마이스터고", curriculum:"SW 개발과 UI/UX 디자인을 결합한 실무 프로젝트" },
 
   // === 특목고 ===
-  { id:"spe_ca_1", name:"충남예술고등학교", type:"특목고", region:"천안", area:"충남 천안시", feature:"전기 특목고 · 음악·미술·무용 분야 예술 인재 양성", curriculum:"전공 실기 집중 수업, 정기 연주회·전시회 및 예술 심화 교육", admission:"전기학교 · 내신 성적 + 전공 실기고사", stats:{study:70,practice:98,activity:88} },
-  { id:"spe_cn_1", name:"충남디자인예술고등학교", type:"특목고", region:"충남", area:"충남 서천군", feature:"전기 특목고 · 만화애니메이션·시각디자인·패션디자인 특화 예술고", curriculum:"디자인·콘텐츠 창작 실기, 포트폴리오 및 예술 융합 프로젝트", admission:"전기학교 · 내신 성적 + 전공 실기고사", stats:{study:70,practice:98,activity:90} },
-  { id:"spe_cn_2", name:"충남외국어고등학교", type:"특목고", region:"충남", area:"충남 아산시", feature:"후기 특목고 · 영어·중국어·일본어·베트남어 등 어학 및 인문사회 심화", curriculum:"전공 외국어 회화·독해, 국제이해, 토론·에세이 중심 수업", admission:"후기 원서접수 12.8.~10. · 영어 내신 + 자소서 + 면접", stats:{study:94,practice:65,activity:92} },
-  { id:"spe_cn_3", name:"충남과학고등학교", type:"특목고", region:"충남", area:"충남 공주시", feature:"전기 특목고 · 수학·과학 분야 영재성과 탐구력을 키우는 과학고", curriculum:"수학·물리·화학·생명과학·정보 심화 및 R&E 연구 활동", admission:"전기학교 · 수학·과학 내신 + 서류평가 + 소집면접", stats:{study:98,practice:85,activity:90} },
-  { id:"spe_cn_4", name:"충남체육고등학교", type:"특목고", region:"충남", area:"충남 논산시", feature:"전기 특목고 · 전문 체육 인재 및 스포츠 지도자 양성", curriculum:"종목별 전문 훈련, 스포츠 과학 및 기초 교과 병행", admission:"전기학교 · 내신 + 전공 종목 실기·체력 평가", stats:{study:65,practice:98,activity:85} },
-  { id:"spe_kr_1", name:"청심국제고등학교", type:"특목고", region:"전국", area:"경기 가평군", feature:"글로벌 리더 양성을 위한 국제 계열 특수목적고", curriculum:"영어 몰입 교육, 국제정치·경제, 글로벌 프로젝트" },
-  { id:"spe_kr_2", name:"서울예술고등학교", type:"특목고", region:"전국", area:"서울 종로구", feature:"국내 대표 음악·미술·무용 분야 예술 특목고", curriculum:"최고 수준의 전공 실기 교육 및 예술 교양 심화", stats:{study:72,practice:98,activity:90} },
+  { id:"spe_ca_1", name:"충남예술고등학교", type:"특목고", gender:"남녀공학", region:"천안", area:"충남 천안시", feature:"전기 특목고 · 음악·미술·무용 분야 예술 인재 양성", curriculum:"전공 실기 집중 수업, 정기 연주회·전시회 및 예술 심화 교육", admission:"전기학교 · 내신 성적 + 전공 실기고사", stats:{study:70,practice:98,activity:88} },
+  { id:"spe_cn_1", name:"충남디자인예술고등학교", type:"특목고", gender:"남녀공학", region:"충남", area:"충남 서천군", feature:"전기 특목고 · 만화애니메이션·시각디자인·패션디자인 특화 예술고", curriculum:"디자인·콘텐츠 창작 실기, 포트폴리오 및 예술 융합 프로젝트", admission:"전기학교 · 내신 성적 + 전공 실기고사", stats:{study:70,practice:98,activity:90} },
+  { id:"spe_cn_2", name:"충남외국어고등학교", type:"특목고", gender:"남녀공학", region:"충남", area:"충남 아산시", feature:"후기 특목고 · 영어·중국어·일본어·베트남어 등 어학 및 인문사회 심화", curriculum:"전공 외국어 회화·독해, 국제이해, 토론·에세이 중심 수업", admission:"후기 원서접수 12.8.~10. · 영어 내신 + 자소서 + 면접", stats:{study:94,practice:65,activity:92} },
+  { id:"spe_cn_3", name:"충남과학고등학교", type:"특목고", gender:"남녀공학", region:"충남", area:"충남 공주시", feature:"전기 특목고 · 수학·과학 분야 영재성과 탐구력을 키우는 과학고", curriculum:"수학·물리·화학·생명과학·정보 심화 및 R&E 연구 활동", admission:"전기학교 · 수학·과학 내신 + 서류평가 + 소집면접", stats:{study:98,practice:85,activity:90} },
+  { id:"spe_cn_4", name:"충남체육고등학교", type:"특목고", gender:"남녀공학", region:"충남", area:"충남 논산시", feature:"전기 특목고 · 전문 체육 인재 및 스포츠 지도자 양성", curriculum:"종목별 전문 훈련, 스포츠 과학 및 기초 교과 병행", admission:"전기학교 · 내신 + 전공 종목 실기·체력 평가", stats:{study:65,practice:98,activity:85} },
+  { id:"spe_kr_1", name:"청심국제고등학교", type:"특목고", gender:"남녀공학", region:"전국", area:"경기 가평군", feature:"글로벌 리더 양성을 위한 국제 계열 특수목적고", curriculum:"영어 몰입 교육, 국제정치·경제, 글로벌 프로젝트" },
+  { id:"spe_kr_2", name:"서울예술고등학교", type:"특목고", gender:"남녀공학", region:"전국", area:"서울 종로구", feature:"국내 대표 음악·미술·무용 분야 예술 특목고", curriculum:"최고 수준의 전공 실기 교육 및 예술 교양 심화", stats:{study:72,practice:98,activity:90} },
 
   // === 자율형 사립고 ===
   { id:"aut_ca_1", name:"북일고등학교", type:"자율형 사립고", gender:"남학교", region:"천안", area:"충남 천안시", feature:"후기 자사고(남학교) · 전국 단위 모집, 국제과정 운영 및 풍부한 탐구 활동", curriculum:"자율 심화 교육과정, 과제연구, 글로벌 리더십 프로그램" },
@@ -1016,6 +1276,20 @@ let selectedRecIndex = 0;
 let activeGenderFilter = "전체";
 let userState = {};
 let selectedSchoolObj = null;
+let compareList = []; // 최대 3개 학교 비교함
+let qrInstance = null;
+
+function getMapLinksHtml(schoolName, area = "") {
+  const query = encodeURIComponent(`${area.includes('전국') ? '' : area + ' '}${schoolName}`.trim());
+  const naverUrl = `https://map.naver.com/p/search/${query}`;
+  const kakaoUrl = `https://map.kakao.com/link/search/${query}`;
+  return `
+    <div class="map-links" onclick="event.stopPropagation()">
+      <a class="map-btn map-naver" href="${naverUrl}" target="_blank" rel="noopener noreferrer" title="네이버 지도에서 통학 시간·거리 확인">🗺️ 네이버 지도 길찾기</a>
+      <a class="map-btn map-kakao" href="${kakaoUrl}" target="_blank" rel="noopener noreferrer" title="카카오맵에서 통학 시간·거리 확인">🚌 카카오맵 길찾기</a>
+    </div>
+  `;
+}
 
 function bindNoneLogic(containerId) {
   const box = document.getElementById(containerId);
@@ -1223,20 +1497,136 @@ function renderSchoolChoices() {
     `현재 <b>추천 ${selectedRecIndex + 1} · ${activeType}${genderDesc}</b> (${userState.region} 기준, 총 ${list.length}교) 학교 목록을 보고 있어요.`;
 
   const choicesWrap = document.getElementById('schoolChoices');
-  choicesWrap.innerHTML = list.map((s, idx) => `
-    <label class="selectschool">
-      <input type="radio" name="chosen" value="${s.id}" ${idx === 0 ? 'checked' : ''}>
-      <div>
-        <strong>${s.name}</strong>
-        <span class="badge">${s.type}</span>
-        ${s.gender ? `<span class="badge badge-pink">${s.gender}</span>` : ''}
-        <span class="badge badge-sky">${s.area}</span>
-        <div class="s-meta">${s.feature}</div>
-      </div>
-    </label>
-  `).join('');
+  choicesWrap.innerHTML = list.map((s, idx) => {
+    const inCompare = compareList.some(item => item.id === s.id);
+    return `
+      <label class="selectschool">
+        <div class="selectschool-main">
+          <input type="radio" name="chosen" value="${s.id}" ${idx === 0 ? 'checked' : ''}>
+          <div>
+            <strong>${s.name}</strong>
+            <span class="badge">${s.type}</span>
+            ${s.gender ? `<span class="badge badge-pink">${s.gender}</span>` : ''}
+            <span class="badge badge-sky">${s.area}</span>
+            <div class="s-meta">${s.feature}</div>
+            ${getMapLinksHtml(s.name, s.area)}
+          </div>
+        </div>
+        <div class="school-item-actions" onclick="event.preventDefault();event.stopPropagation()">
+          <button type="button" class="compare-toggle-btn ${inCompare ? 'in-compare' : ''}" onclick="toggleCompare('${s.id}')">
+            ${inCompare ? '✓ 비교함 담김' : '+ 비교함 담기'}
+          </button>
+        </div>
+      </label>
+    `;
+  }).join('');
 
   document.getElementById('customWrap').classList.add('hidden');
+}
+
+/* === 최대 3개 학교 비교함 로직 === */
+function toggleCompare(schoolId) {
+  const existingIdx = compareList.findIndex(item => item.id === schoolId);
+  if (existingIdx > -1) {
+    compareList.splice(existingIdx, 1);
+  } else {
+    if (compareList.length >= 3) {
+      alert("비교함에는 최대 3개 학교까지 담을 수 있어요! 기존 학교를 제거한 뒤 담아 주세요.");
+      return;
+    }
+    const target = SCHOOLS.find(s => s.id === schoolId);
+    if (target) compareList.push(target);
+  }
+  updateCompareDock();
+  if (!document.getElementById('step3').classList.contains('hidden')) {
+    renderSchoolChoices();
+  }
+}
+
+function clearCompare() {
+  compareList = [];
+  updateCompareDock();
+  if (!document.getElementById('step3').classList.contains('hidden')) {
+    renderSchoolChoices();
+  }
+}
+
+function updateCompareDock() {
+  const dock = document.getElementById('compareDock');
+  const countEl = document.getElementById('compareCount');
+  const chipsEl = document.getElementById('compareChips');
+
+  if (compareList.length === 0) {
+    dock.classList.add('hidden');
+    return;
+  }
+  dock.classList.remove('hidden');
+  countEl.textContent = compareList.length;
+  chipsEl.innerHTML = compareList.map(s => `
+    <span class="compare-chip">
+      ${s.name}
+      <button type="button" onclick="toggleCompare('${s.id}')" title="비교함에서 빼기">✕</button>
+    </span>
+  `).join('');
+}
+
+function openCompareModal() {
+  if (compareList.length === 0) return;
+  const wrap = document.getElementById('compareTableWrap');
+
+  const headers = compareList.map(s => `<th>${s.name}</th>`).join('');
+  const typeRow = compareList.map(s => `<td><span class="badge">${s.type}</span></td>`).join('');
+  const periodRow = compareList.map(s => {
+    const meta = TYPE_INFO[s.type] || TYPE_INFO["일반고"];
+    const adm = s.admission || meta.admission;
+    return `<td><b>${meta.period}</b><br><span style="font-size:12px;color:var(--muted)">${adm}</span></td>`;
+  }).join('');
+  const genderRow = compareList.map(s => `<td>${s.gender || '남녀공학'}</td>`).join('');
+  const areaRow = compareList.map(s => `<td>📍 ${s.area}${getMapLinksHtml(s.name, s.area)}</td>`).join('');
+  const currRow = compareList.map(s => `<td>${s.curriculum}</td>`).join('');
+  const pathRow = compareList.map(s => {
+    const meta = TYPE_INFO[s.type] || TYPE_INFO["일반고"];
+    return `<td>${s.path || meta.path}</td>`;
+  }).join('');
+  const selectRow = compareList.map(s => `
+    <td style="text-align:center">
+      <button type="button" class="btn primary" style="padding:8px 16px;font-size:12.5px" onclick="selectFromCompare('${s.id}')">이 학교로 최종 선택</button>
+    </td>
+  `).join('');
+
+  wrap.innerHTML = `
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>비교 항목</th>
+          ${headers}
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th>학교 유형</th>${typeRow}</tr>
+        <tr><th>남녀공학 구분</th>${genderRow}</tr>
+        <tr><th>전기/후기 및 전형</th>${periodRow}</tr>
+        <tr><th>핵심 교육과정</th>${currRow}</tr>
+        <tr><th>주요 진로 방향</th>${pathRow}</tr>
+        <tr><th>위치 및 통학 거리</th>${areaRow}</tr>
+        <tr><th>바로 선택하기</th>${selectRow}</tr>
+      </tbody>
+    </table>
+  `;
+
+  document.getElementById('compareModal').classList.remove('hidden');
+}
+
+function closeCompareModal() {
+  document.getElementById('compareModal').classList.add('hidden');
+}
+
+function selectFromCompare(schoolId) {
+  closeCompareModal();
+  const target = SCHOOLS.find(s => s.id === schoolId);
+  if (target) {
+    renderFinalSchoolCard(target);
+  }
 }
 
 function showInfo() {
@@ -1259,7 +1649,7 @@ function showInfo() {
     schoolObj = {
       name: customName,
       type: activeType,
-      gender: activeType === "일반고" && activeGenderFilter !== "전체" ? activeGenderFilter : "",
+      gender: activeType === "일반고" && activeGenderFilter !== "전체" ? activeGenderFilter : "남녀공학",
       area: userState.region + " / 직접 입력",
       feature: `${userState.nickname}님이 직접 선택한 관심 학교예요. 학교 홈페이지와 학교알리미에서 교육과정과 특색 활동을 찾아보세요.`,
       curriculum: "고교학점제 선택과목 편제표, 동아리 활동, 진로 진학 현황을 확인해 보는 것을 추천해요."
@@ -1273,6 +1663,10 @@ function showInfo() {
     return;
   }
 
+  renderFinalSchoolCard(schoolObj);
+}
+
+function renderFinalSchoolCard(schoolObj) {
   selectedSchoolObj = schoolObj;
 
   const typeMeta = TYPE_INFO[schoolObj.type] || TYPE_INFO["일반고"];
@@ -1288,13 +1682,14 @@ function showInfo() {
   document.getElementById('schoolInfo').innerHTML = `
     <div class="infohead">
       <img class="dubu-result-img" src="dubu_hero.png" alt="응원하는 두부쌤" onerror="this.src='서여진.png'">
-      <div>
+      <div style="flex:1">
         <span class="badge">${typeMeta.period}</span>
         <span class="badge">${schoolObj.type}</span>
         ${schoolObj.gender ? `<span class="badge badge-pink">${schoolObj.gender}</span>` : ''}
         <span class="badge badge-sky">📍 ${schoolObj.area}</span>
         <h2>${schoolObj.name}</h2>
-        <p style="margin:0;color:var(--muted);font-size:14px"><b>${userState.nickname}</b>님(${userState.learning} 선호${mbtiText})의 2027 고등학교 탐험 카드</p>
+        <p style="margin:0 0 6px;color:var(--muted);font-size:14px"><b>${userState.nickname}</b>님(${userState.learning} 선호${mbtiText})의 2027 고등학교 탐험 카드</p>
+        ${getMapLinksHtml(schoolObj.name, schoolObj.area)}
       </div>
     </div>
 
@@ -1351,46 +1746,65 @@ function showInfo() {
   `;
 
   // 학생증 입력 폼 초기값 세팅
+  const defaultYear = "2027";
   document.getElementById('idSchoolInput').value = schoolObj.name;
   document.getElementById('idStudentName').value = userState.nickname || "서여진";
-  document.getElementById('idAdmissionYear').value = "2027";
+  document.getElementById('idAdmissionYear').value = defaultYear;
+  document.getElementById('idMottoInput').value = `${defaultYear}년 ${schoolObj.name} 신입생으로 멋지게 입학하자!`;
   updateStudentCard();
 
   next(4);
 }
 
-/* === 학생증 발급 관련 스크립트 === */
+/* === 현실감 학생증 및 QR코드 발급 스크립트 === */
 function toggleIdMaker() {
   const ws = document.getElementById('idMakerWorkspace');
   const btn = document.getElementById('toggleIdBtn');
   const isHidden = ws.classList.toggle('hidden');
   btn.textContent = isHidden ? '학생증 만들기 열기 ✨' : '학생증 만들기 접기 ▲';
-  if (!isHidden) {
-    ws.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }
 }
 
 function formatKoreanSpacedName(name) {
   const clean = name.trim() || "서여진";
-  // 2~4글자 한글 이름이면 자간 띄어쓰기 적용
   if (/^[가-힣]{2,4}$/.test(clean)) {
     return clean.split('').join(' ');
   }
   return clean;
 }
 
+function renderStudentQr(textData) {
+  const qrContainer = document.getElementById('sidQrCode');
+  qrContainer.innerHTML = "";
+  if (typeof QRCode !== "undefined") {
+    new QRCode(qrContainer, {
+      text: textData,
+      width: 64,
+      height: 64,
+      colorDark: "#132c5c",
+      colorLight: "#ffffff",
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  }
+}
+
 function updateStudentCard() {
   const schoolVal = document.getElementById('idSchoolInput').value.trim() || (selectedSchoolObj ? selectedSchoolObj.name : "미래고등학교");
   const nameVal = document.getElementById('idStudentName').value.trim() || "서여진";
   const yearVal = document.getElementById('idAdmissionYear').value.trim() || "2027";
+  const mottoVal = document.getElementById('idMottoInput').value.trim() || `${yearVal}년 ${schoolVal} 신입생으로 멋지게 입학하자!`;
   const typeVal = selectedSchoolObj ? selectedSchoolObj.type : "고등학교";
 
   document.getElementById('sidCardSchool').textContent = schoolVal;
   document.getElementById('sidCardName').textContent = formatKoreanSpacedName(nameVal);
-  document.getElementById('sidCardYear').textContent = `${yearVal}학년도 입학예정`;
+  document.getElementById('sidCardYear').textContent = `${yearVal}학년도`;
   document.getElementById('sidCardType').textContent = typeVal;
-  document.getElementById('sidCardNumber').textContent = `${yearVal}-0101 (예비신입생)`;
-  document.getElementById('sidCardSerial').textContent = `ID ${yearVal}-HS-0101`;
+  document.getElementById('sidCardNumber').textContent = `${yearVal}-0101`;
+  document.getElementById('sidCardSerial').textContent = `NO. ${yearVal}-HS-0101`;
+  document.getElementById('sidIssueDate').textContent = `${yearVal}. 03. 02. 발급예정`;
+  document.getElementById('sidCardMotto').textContent = `✨ ${mottoVal}`;
+
+  const qrPayload = `[2027 고등학교 탐험대]\n학교: ${schoolVal} (${typeVal})\n학생: ${nameVal} (${yearVal}학년도 입학예정)\n다짐: ${mottoVal}`;
+  renderStudentQr(qrPayload);
 }
 
 function handlePhotoUpload(event) {
@@ -1431,7 +1845,7 @@ async function downloadStudentIdImage() {
     link.href = canvas.toDataURL('image/png');
     link.click();
   } catch (err) {
-    alert("이미지 저장 중 오류가 발생했습니다. 로컬 파일 보안 정책(file://) 환경일 경우 로컬 서버(Live Server)로 실행해 주세요.");
+    alert("이미지 저장 중 오류가 발생했습니다. 로컬 파일(file://) 환경일 경우 로컬 서버로 실행해 주세요.");
     console.error(err);
   }
 }
@@ -1442,7 +1856,6 @@ async function downloadStudentIdPdf() {
     const imgData = canvas.toDataURL('image/png');
     const { jsPDF } = window.jspdf;
 
-    // A4 세로 용지 중앙에 실제 학생증 크기(85.6mm x 54mm)와 안내 문구 배치
     const pdf = new jsPDF({
       orientation: 'portrait',
       unit: 'mm',
@@ -1450,7 +1863,7 @@ async function downloadStudentIdPdf() {
     });
 
     const pageWidth = pdf.internal.pageSize.getWidth();
-    const cardWidth = 110; // 보기 좋게 약간 확대 출력 (표준 비율 유지)
+    const cardWidth = 110;
     const cardHeight = cardWidth * (canvas.height / canvas.width);
     const x = (pageWidth - cardWidth) / 2;
     const y = 45;
@@ -1458,8 +1871,51 @@ async function downloadStudentIdPdf() {
     pdf.addImage(imgData, 'PNG', x, y, cardWidth, cardHeight);
     pdf.save(`${(document.getElementById('idSchoolInput').value.trim() || '고등학교')}_학생증_${(document.getElementById('idStudentName').value.trim() || '서여진')}.pdf`);
   } catch (err) {
-    alert("PDF 저장 중 오류가 발생했습니다. 로컬 파일 보안 정책(file://) 환경일 경우 로컬 서버(Live Server)로 실행해 주세요.");
+    alert("PDF 저장 중 오류가 발생했습니다. 로컬 파일(file://) 환경일 경우 로컬 서버로 실행해 주세요.");
     console.error(err);
+  }
+}
+
+async function copyStudentIdCardImage() {
+  try {
+    const canvas = await captureStudentCardCanvas();
+    canvas.toBlob(async (blob) => {
+      if (!blob) return;
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      alert("학생증 이미지가 클립보드에 복사되었어요! 카카오톡이나 패들렛에 바로 붙여넣기(Ctrl+V) 해 보세요.");
+    });
+  } catch (err) {
+    alert("브라우저 보안 환경상 클립보드 이미지 직접 복사가 제한될 수 있습니다. '이미지(PNG) 저장' 버튼을 이용해 주세요!");
+    console.error(err);
+  }
+}
+
+async function copyExplorationSummary() {
+  const schoolVal = document.getElementById('idSchoolInput').value.trim() || (selectedSchoolObj ? selectedSchoolObj.name : "미래고등학교");
+  const nameVal = document.getElementById('idStudentName').value.trim() || "서여진";
+  const yearVal = document.getElementById('idAdmissionYear').value.trim() || "2027";
+  const mottoVal = document.getElementById('idMottoInput').value.trim() || `${yearVal}년 ${schoolVal} 신입생으로 멋지게 입학하자!`;
+  const typeVal = selectedSchoolObj ? selectedSchoolObj.type : "일반고";
+  const likesStr = (userState.likes && userState.likes.length) ? userState.likes.join(', ') : '미선택';
+  const careersStr = (userState.careers && userState.careers.length) ? userState.careers.join(', ') : '탐색 중';
+
+  const summaryText = [
+    `🏫 [두부쌤과 함께하는 고등학교 탐험 결과]`,
+    `• 탐험가: ${nameVal} (${yearVal}학년도 입학예정)`,
+    `• 나의 선택 학교: ${schoolVal} (${typeVal})`,
+    `• 관심 진로 분야: ${careersStr}`,
+    `• 좋아하는 교과목: ${likesStr}`,
+    `• 나의 진로 다짐: "${mottoVal}"`
+  ].join('\n');
+
+  try {
+    await navigator.clipboard.writeText(summaryText);
+    const btn = document.getElementById('copySummaryBtn');
+    const orig = btn.textContent;
+    btn.textContent = '✓ 복사 완료! 카톡·패들렛에 붙여넣으세요';
+    setTimeout(() => { btn.textContent = orig; }, 2500);
+  } catch (err) {
+    prompt("아래 내용을 복사(Ctrl+C)해서 공유해 주세요:", summaryText);
   }
 }
 </script>
